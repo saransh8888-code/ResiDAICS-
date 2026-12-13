@@ -190,30 +190,36 @@
 
 <div class="abstract-sec">
   <h3>Abstract</h3>
-  <p>Operational telemetry inside water purification and distribution networks exhibits non-stationary baseline shifts, sporadic transmitter noise, and discrete switching across dozens of pumps and valves. When intrusion detectors rely on fixed validation limits or unregularized online fine-tuning, benign sensor drift triggers frequent nuisance alarms. Meanwhile, auditing standard SWaT logs exposed 495,000 duplicated rows inside <code>merged.csv</code>, causing naive splits to overstate detection accuracy. This work develops <strong>ResiDAICS</strong>, an unsupervised monitoring pipeline verified across strictly chronological partitions of SWaT (449,919 test rows, 35 scenarios) and WADI (172,801 test rows, 14 scenarios). Input windows carry soft-clipped [&minus;0.5, 2.0] values paired with causal velocity deltas and pass through a wide summary encoder alongside three parallel dilated convolutional blocks with Squeeze-and-Excitation weighting. Separate 15 s and 45 s prediction heads per PLC eliminate single-step identity copying. Online decisions combine neural errors, dual/multi-lag subspace PCA reconstruction ratios, zero-flow physical coupling checks, attack-gated baseline tracking, and sliding quorum confirmation. On SWaT, High-Acc mode delivers 96.14% accuracy, 92.82% precision, and 82.30% F1-score at 0.59 false alarms/hr, holding 80.58% F1-score under 15% Gaussian jitter. On 123-attribute WADI, ResiDAICS raises accuracy to 94.66% and F1-score to 45.41% while halving false alarms relative to clean DAICS.</p>
+  <p>Water treatment and distribution plants generate noisy, drifting 1 Hz logs across dozens of sensors and binary actuators. Standard detectors trained on historical plant logs lose calibration as chemical probes age over multi-day runs, and unconstrained online updates erase valid operating regimes. Worse still, checking raw SWaT CSV releases uncovered 495,000 repeated normal timestamps in <code>merged.csv</code> that leak across non-chronological dataset splits. Here we evaluate <strong>ResiDAICS</strong> across strictly deduplicated chronological partitions of SWaT (449,919 test seconds, 35 attacks) and 123-tag WADI (172,801 test records, 14 scenarios). Rather than relying on a single-step recurrent forecaster, ResiDAICS appends causal velocity signals to soft-clipped [&minus;0.5, 2.0] telemetry, runs three dilated convolutional stages with Squeeze-and-Excitation gating beside a wide linear summary branch, and forecasts both 15 s and 45 s ahead per PLC stage. Runtime alerts blend neural error ratios with dual-lag or drift-filtered multi-lag subspace PCA, zero-flow physical coupling checks, quiet-only EMA bias tracking, and sliding quorum windows. On SWaT, High-Acc delivers 96.14% accuracy, 92.82% precision, and 82.30% F1-score at 0.59 false alarms/hr, holding 80.58% F1-score under 15% added sensor jitter. On WADI, accuracy reaches 94.66% and F1 reaches 45.41% while false alarms drop to 1.53/hr.</p>
   <div class="kw"><strong>Keywords</strong> &nbsp; Cyber-physical security &middot; Water distribution telemetry &middot; Concept drift &middot; Dilated TCN &middot; Subspace PCA &middot; SWaT &middot; WADI</div>
 </div>
 
-<h2>1 Background and Motivation</h2>
-<p>Continuous process plants depend on distributed Programmable Logic Controllers (PLCs) polling level, pressure, flow, and chemical transmitters once per second [1, 2]. Malicious packet injection or unauthorized actuator commands can drive tanks toward overflow or alter dosing ratios without tripping traditional network firewalls. Unsupervised behavioral monitors address this gap by learning normal process trajectories and flagging structural deviations [3, 6].</p>
-<p>In the DAICS architecture [3], a Wide-and-Deep Neural Network (WDNN) forecasts multi-step telemetry grouped by PLC stage, while a Threshold Tuning Neural Network (TTNN) adjusts limits and Few-Time-Steps (FTS) updates refine head weights during operation. Testing a clean chronological reproduction revealed four concrete hurdles: (1) multi-day baseline drift on chemical analyzers (<code>AIT402</code>, <code>AIT502</code> in SWaT; <code>2B_AIT_002_PV</code> in WADI) saturates [0, 1]-clipped predictors and forces clean DAICS (No-FTS) down to 38.29% F1-score on SWaT; (2) requiring 30 uninterrupted anomalous samples means one noisy timestamp resets progress to zero; (3) updating small 32-sample batches without proximal regularization degrades earlier operating regimes; and (4) raw SWaT <code>merged.csv</code> repeats 495,000 normal timestamps across 1,441,719 entries, creating leakage whenever random or uncleaned splits are used.</p>
-<p>The sections below cover related literature, clean testbed curation, the ResiDAICS neural and subspace design, empirical evaluations across SWaT and WADI, and remaining research avenues.</p>
+<h2>1 Problem Setting and Motivation</h2>
+<p>Industrial water facilities poll analog level, pressure, flow, and chemical instruments every second through distributed Programmable Logic Controllers (PLCs) [1, 2]. When a compromised controller alters pump states or spoofs a tank level transmitter, standard packet filters see valid protocol syntax even as physical tanks head toward overflow. Because comprehensive labeled intrusion sets rarely exist on live sites, anomaly detection models train strictly on routine normal plant trajectories and flag structural mismatches at test time [3, 6].</p>
+<p>In DAICS [3], forecasts are split by physical PLC loop inside a Wide-and-Deep Neural Network (WDNN), paired with a Threshold Tuning Neural Network (TTNN) and operator-assisted Few-Time-Steps (FTS) updates. Reproducing DAICS on clean chronological splits surfaced four distinct practical failures:</p>
+<ol>
+  <li><strong>Multi-day electrochemical probe drift:</strong> Probes such as <code>AIT402</code> and <code>AIT502</code> in SWaT and <code>2B_AIT_002_PV</code> in WADI move steadily outside training ceilings during later normal weeks. Hard [0, 1] clipping flattens those readings, leaving clean DAICS (No-FTS) at 38.29% F1-score on SWaT.</li>
+  <li><strong>Fragile consecutive streaks:</strong> Counting 30 unbroken seconds above cutoff means any brief dip back below threshold erases progress back to zero, muting alarms during intermittent sensor noise.</li>
+  <li><strong>Catastrophic overwriting on 32-sample FTS:</strong> Running unanchored gradient steps on tiny operator-labeled slices skews head weights away from earlier operating regimes.</li>
+  <li><strong>Hidden overlap in SWaT downloads:</strong> Raw <code>merged.csv</code> repeats 495,000 rows across 1,441,719 total lines, inflating random-split evaluations through exact sample memorization.</li>
+</ol>
+<p>The rest of this manuscript walks through prior ICS detectors, dataset hygiene rules, our dual-track dilated TCN and subspace pipeline, zero-leakage SWaT and WADI benchmarks, and open failure modes.</p>
 
-<h2>2 Literature Context</h2>
-<p>Classical anomaly monitors apply distance or subspace geometry directly to logged vectors. Windowed PCA flags orthogonal deviations in steady flows yet misses nonlinear pump transitions. Isolation Forest [9] partitions point-wise anomalies without temporal context. Saurabh et al. [5] combined supervised classifiers with MiniBatch K-Means [10] in HMS-IDS for network threats, but fixed cluster centers fail as analog transmitters drift.</p>
-<p>Sequence models address temporal structure explicitly. Inoue et al. [6] evaluated LSTMs and one-class SVMs on SWaT, noting strong temporal modeling paired with high training cost. Kravchik and Shabtai [4] adopted 1D-CNNs for faster inference, though raw MSE thresholding still reacts poorly to brief jitter. GDN [7] introduces learned sensor graphs, while Wide-and-Deep designs [11] blend linear and deep paths. Building on DAICS's PLC modularity [3], ResiDAICS integrates dilated convolutions [12], SE channel attention [8], subspace PCA, and causal quorum persistence.</p>
+<h2>2 Review of Earlier ICS Detectors</h2>
+<p>First-generation SCADA monitors leaned on dimensionality reduction, tree isolation, or distance centroids. Windowed PCA catches orthogonal deviations when steady hydraulic loops hold fixed ratios, yet loses sharpness during multi-pump state swaps. Isolation Forest [9] isolates rare global outliers without considering sequential context or pump-valve interactions. Saurabh et al. [5] combined supervised packet learners with MiniBatch K-Means cluster distances [10] in HMS-IDS for IIoT networks, though fixed Euclidean centroids cannot follow slow analog probe drift across days.</p>
+<p>Sequence predictors fix part of that gap by watching rolling windows. Inoue et al. [6] stacked LSTM predictors alongside One-Class SVMs on SWaT, getting cleaner level tracking at steep recurrent training cost. Kravchik and Shabtai [4] sped up training and scoring using 1D-CNNs, though point-wise error thresholds still tripped over single-sample spikes. Graph networks such as GDN [7] infer inter-sensor attention edges explicitly, whereas Wide-and-Deep architectures [11] link raw statistical features directly to dense hidden representations. Following DAICS's PLC stage partition [3], ResiDAICS keeps per-stage accountability while substituting dilated temporal blocks [12], SE channel weighting [8], lag-velocity PCA, and sliding quorum hysteresis.</p>
 
-<h2>3 Datasets</h2>
-<h3>3.1 SWaT Testbed and Deduplication</h3>
-<p>The Secure Water Treatment (SWaT) dataset [1] captures 1 Hz telemetry from a six-stage reverse-osmosis testbed (P1 Raw Water through P6 Backwash). Deduplicating timestamps in <code>merged.csv</code> eliminates 495,000 redundant records, leaving 946,719 chronological observations (December 22, 2015 to January 2, 2016). Restricting inputs to sensors and actuators populated across both normal and attack segments yields 24 continuous sensors and 20 discrete actuators across six PLCs. Splitting strictly at 2015-12-28 10:00:00 assigns 397,440 normal rows to training, 99,360 normal rows to validation, and 449,919 rows (54,621 attack points across 35 episodes) to testing (Table 1).</p>
+<h2>3 Testbed Curation and Splitting Rules</h2>
+<h3>3.1 SWaT Deduplication and Chronological Cutoff</h3>
+<p>The Secure Water Treatment (SWaT) archive [1] tracks six physical stages (P1 Raw Water through P6 Backwash) over 11 days at 1 Hz. Scanning timestamps inside <code>merged.csv</code> revealed 495,000 exact duplicate normal records. Removing those duplicates reduces the log from 1,441,719 to 946,719 clean chronological steps (December 22, 2015 through January 2, 2016). Filtering down to tags active in both pre-attack and attack logs retains 24 continuous sensors and 20 binary/discrete actuators across six PLCs (Table 1). Splitting strictly at <code>2015-12-28 10:00:00</code> assigns 397,440 normal samples to training, 99,360 to validation, and 449,919 (54,621 attack rows across 35 scenarios) to testing.</p>
 
 
-<h3>3.2 WADI Cross-Testbed Dataset</h3>
-<p>The Water Distribution (WADI) testbed [2] scales evaluation to 123 active attributes (69 sensors and 54 discrete actuators/alarms) partitioned across Primary Grid (P1), Secondary Distribution Grid (P2), and Return Water Grid (P3). After excluding four all-NaN channels and two malformed trailing rows, the 14-day normal log is split chronologically into 627,656 training and 156,915 validation records, and evaluated on 172,801 attack-period records spanning 14 attack episodes (Table 1).</p>
+<h3>3.2 WADI Multi-Grid Scaling and Data Quirks</h3>
+<p>On Water Distribution (WADI) [2], plant telemetry grows to 123 active attributes (69 continuous sensors plus 54 valves, pumps, and alarms) divided across Primary (P1), Secondary Distribution (P2), and Return Water (P3) loops. After dropping four empty columns (<code>2_LS_001_AL</code>, <code>2_LS_002_AL</code>, <code>2_P_001_STATUS</code>, <code>2_P_002_STATUS</code>) and two broken footer lines, isolated NaNs fill forward then backward within chronological segments. Splitting the 14-day normal run 80/20 leaves 627,656 training and 156,915 validation samples prior to the 172,801-row test trace (9,977 attack seconds, 14 attacks, Table 1). Two traits make WADI much harsher than SWaT: 16.55% of validation actuator states (and 3.68% of normal test states) never occurred in training, and analyzer <code>2B_AIT_002_PV</code> jumps permanently from [8.58, 12.21] up to 8128.0.</p>
 
 
 <div class="table-wrap">
-  <div class="table-cap"><strong>Table 1</strong> Chronological dataset partitions after timestamp deduplication and schema cleaning</div>
+  <div class="table-cap"><strong>Table 1</strong> Clean chronological splits across SWaT and WADI after deduplication and schema filtering</div>
   <table>
     <thead>
       <tr><th>Dataset</th><th>Train (Normal)</th><th>Val (Normal)</th><th>Test Total</th><th>Test Attack Pts</th><th>Sensors / Actuators</th><th>PLCs / Episodes</th></tr>
@@ -243,9 +249,10 @@
   </table>
 </div>
 
-<h2>4 Detection Architecture</h2>
-<h3>4.1 Soft-Clipped Normalization and Network Structure</h3>
-<p>Figure 1 illustrates the three-stage ResiDAICS pipeline. Given a 45 s window <strong>X</strong>, first-order sensor velocity channels &Delta;<strong>S</strong><sub><em>t</em></sub> = <strong>S</strong><sub><em>t</em></sub> &minus; <strong>S</strong><sub><em>t</em>&minus;1</sub> are appended to highlight sudden ramp injections. Soft-clipped min-max scaling to [&minus;0.5, 2.0] (fit strictly on training data) preserves benign out-of-range drift magnitude while bounding extreme sensor saturation. Inside <code>ResiDAICSNet</code>, a Wide path projects window mean, recent 5 s operating mean, half-window sensor trend, and sensor standard deviation into 128 normalized units, while a Deep TCN path maps inputs into 128 channels followed by three parallel dilated blocks (dilation 1, 2, 4) with GroupNorm and Squeeze-and-Excitation channel attention [8], 2&times; average pooling, and combined attention, last-step, and mean pooling. Each PLC head predicts both the 45 s long-horizon and 15 s mid-horizon future sensor states under stochastic training jitter &sigma; &sim; U(0, 0.04) across 16 AdamW epochs (batch size 1024, stride 8) using a weighted Smooth-L1 objective (Eq. 1).</p>
+<h2>4 Dual-Track Detection Pipeline</h2>
+<h3>4.1 Soft-Clipped Inputs and Dilated Backbone</h3>
+<p>Figure 1 maps out the three-stage ResiDAICS pipeline. Every 45 s input tensor scales analog channels strictly by training min-max limits before soft-clipping to [&minus;0.5, 2.0]. That bounded interval lets drifting sensors retain real slopes above 1.0 without allowing thousand-fold WADI probe glitches to destabilize convolutions. Causal first-order differences &Delta;<strong>S</strong><sub><em>t</em></sub> = <strong>S</strong><sub><em>t</em></sub> &minus; <strong>S</strong><sub><em>t</em>&minus;1</sub> concatenate alongside the normalized telemetry and discrete [0, 1] actuator signals so sudden step injections show up immediately on the velocity channels.</p>
+<p>Inside <code>ResiDAICSNet</code>, a Wide branch encodes overall window means, recent 5 s means, half-window trends, and per-sensor standard deviations into 128 LayerNorm + GELU units. In parallel, a Deep branch projects inputs to 128 channels and passes them through three dilated residual stages (dilations 1, 2, 4, width-3 kernels, GroupNorm, and Squeeze-and-Excitation channel attention [8]) with 2&times; average pooling between stages, finishing with concatenated temporal attention pooling, final hidden state, and global mean pooling. Both branches feed a 128-unit gated block (0.08 dropout) and branch out into dual 15 s and 45 s prediction heads per PLC. Training optimizes a 65/35 weighted Smooth-L1 loss (Eq. 1) over 16 AdamW epochs (batch size 1024, stride 8, cosine decay from 0.003 to 0.0001) under &sigma; &sim; U(0, 0.04) jitter, checkpointing at best validation loss. Model footprint stays slim: 333,201 parameters on SWaT and 443,243 on WADI (6.4&times; below DAICS WDNN's 2.84M).</p>
 
 <div class="eq">
   <span class="eq-body"><em>L</em><sub>dual</sub> = 0.65 &Sigma;<sub><em>g</em>=1..<em>G</em></sub> SmoothL1(<strong>&#x0176;</strong><sup>long</sup><sub><em>g,t+45</em></sub>, <strong>Y</strong><sub><em>g,t+45</em></sub>) + 0.35 &Sigma;<sub><em>g</em>=1..<em>G</em></sub> SmoothL1(<strong>&#x0176;</strong><sup>mid</sup><sub><em>g,t+15</em></sub>, <strong>Y</strong><sub><em>g,t+15</em></sub>)</span>
@@ -255,16 +262,17 @@
 <div class="fig-row">
   <figure>
     <img src="file:///Users/saransh/DAICS%20PROJECT%20/reports/figures/fig1_system_architecture.png" alt="ResiDAICS Architecture">
-    <figcaption><strong>Fig. 1</strong> End-to-end architecture integrating velocity augmentation, Multi-Scale Dilated TCN + SE encoding, dual PLC heads, 16-PC PCA, and actuator guards.</figcaption>
+    <figcaption><strong>Fig. 1</strong> ResiDAICS three-stage pipeline showing velocity features, dilated TCN + SE blocks, dual PLC heads, subspace PCA, and actuator guards.</figcaption>
   </figure>
   <figure>
     <img src="file:///Users/saransh/DAICS%20PROJECT%20/reports/figures/fig2_methodology_flowchart.png" alt="Methodology Flowchart">
-    <figcaption><strong>Fig. 2</strong> Dual-track online detection, localization, and L2-anchored Few-Time-Steps adaptation flowchart.</figcaption>
+    <figcaption><strong>Fig. 2</strong> Dual-track online scoring, adaptive drift tracking, physical checks, and L2-anchored Few-Time-Steps update loop.</figcaption>
   </figure>
 </div>
 
-<h3>4.2 Adaptive Calibration, Subspace PCA, and Quorum Rules</h3>
-<p>Blended errors <em>e<sub>t,i</sub></em> = 0.65|<em>&#x0177;</em><sup>long</sup><sub><em>t,i</em></sub> &minus; <em>y<sub>t,i</sub></em>| + 0.35|<em>&#x0177;</em><sup>mid</sup><sub><em>t,i</em></sub> &minus; <em>y<sub>t,i</sub></em>| are scaled against per-sensor thresholds <em>T</em><sup>0</sup><sub><em>i</em></sub> = max(1.15<em>Q</em><sub>0.998,<em>i</em></sub>, med<sub><em>i</em></sub> + 5.5<em>s<sub>i</sub></em>) with robust scale <em>s<sub>i</sub></em> &ge; 0.008. Track A updates a slow EMA baseline (&alpha; = 0.004) only when &le; 2 sensors exceed threshold simultaneously so drifting analyzers adapt without masking multi-sensor attacks (Algorithm 1). In Track B, stationary compact plants (&le; 32 sensors, shift &lt; 5&sigma;) pair neural scores with a 20-PC dual-lag PCA (10 s and 30 s differences), whereas high-dimensional drifted plants (WADI) automatically switch to a 48-PC standardized multi-lag PCA (5, 15, 45 s) that masks &gt; 5&sigma; drifted tags. Train+Val zero-flow rules verify pump-off/zero-flow invariants over 2 s spans. Alerts fire via a 5-of-8 s quorum, an 8-of-12 s multi-sensor gate, a 2 s physics invariant break, or a 2 s actuator policy check (global tuple on SWaT; marginal/corroborated on WADI).</p>
+<h3>4.2 Adaptive Baseline Tracking, Subspace PCA, and Rules</h3>
+<p>At test time, each sensor blends 65% of the 45 s error with 35% of the 15 s error (starting strictly on the 15 s head for the first 90 s warmup) and scales against clean validation limits <em>T</em><sup>0</sup><sub><em>i</em></sub> = max(1.15<em>Q</em><sub>0.998,<em>i</em></sub>, med<sub><em>i</em></sub> + 5.5<em>s<sub>i</sub></em>) with <em>s<sub>i</sub></em> &ge; 0.008. Track A keeps a slow EMA baseline (rate 0.004) that updates only on quiet channels whenever two or fewer sensors cross threshold at once, locking out coordinated multi-sensor attacks (Algorithm 1). Any single sensor remaining elevated alone for 600 s under valid actuator states gently re-anchors at rate 0.05 so permanent step faults stop blinding operators.</p>
+<p>Track B handles structural correlations. For compact stationary plants (&le; 32 sensors and max Train&rarr;Val mean shift &lt; 5&sigma;, i.e., SWaT), it fits a 20-component unstandardized dual-lag PCA over current sensors, 10 s differences, 30 s differences, and actuators. High-dimensional drifted plants (WADI) flip automatically to a 48-component standardized multi-lag PCA (5, 15, 45 s) after masking out sensors exceeding 5&sigma; shift between Train and Val. Train+Val zero-flow rules also catch dead pumps paired with live flow over 2 s windows. Final alerts trigger via a 5-of-8 s blended neural-PCA quorum, an 8-of-12 s multi-sensor consensus, a 2 s physics invariant break, or a 2 s actuator policy alert (tuple matching on SWaT where novelty is 0.002%, switching to marginal/corroborated verification on WADI where Train&rarr;Val novelty reaches 16.55%).</p>
 
 <div class="eq">
   <span class="eq-body">Score<sub><em>g,t</em></sub> = 0.65 &middot; Top2Mean(<em>r<sub>t,g</sub></em>) + 0.35 &middot; Mean(<em>r<sub>t,g</sub></em>)</span>
@@ -272,24 +280,24 @@
 </div>
 
 <div class="alg-box">
-  <div class="alg-title">Algorithm 1: ResiDAICS Per-Sensor Quorum &amp; Drift Adaptation</div>
-  <strong>1:</strong> Compute blended errors <em>e<sub>t,i</sub></em>, base thresholds <em>T</em><sup>0</sup><sub><em>i</em></sub> &larr; max(1.15<em>Q</em><sub>0.998,<em>i</em></sub>, med<sub><em>i</em></sub> + 5.5<em>s<sub>i</sub></em>), and Dual/Multi-Lag PCA ratios <em>r</em><sup>PCA</sup><sub><em>t</em></sub>.<br/>
-  <strong>2: for</strong> each 1 Hz step <em>t</em> <strong>do</strong><br/>
+  <div class="alg-title">Algorithm 1: Online Per-Sensor Baseline Tracking &amp; Dual-Track Decision</div>
+  <strong>1:</strong> Evaluate blended error <em>e<sub>t,i</sub></em>, static threshold <em>T</em><sup>0</sup><sub><em>i</em></sub> &larr; max(1.15<em>Q</em><sub>0.998,<em>i</em></sub>, med<sub><em>i</em></sub> + 5.5<em>s<sub>i</sub></em>), and Dual/Multi-Lag PCA ratio <em>r</em><sup>PCA</sup><sub><em>t</em></sub>.<br/>
+  <strong>2: for</strong> each 1 Hz sample <em>t</em> <strong>do</strong><br/>
   <strong>3:</strong> &nbsp;&nbsp;<em>T<sub>t,i</sub></em> &larr; <em>T</em><sup>0</sup><sub><em>i</em></sub> + 1.20 max(0, <em>b<sub>i</sub></em> &minus; med<sub><em>i</em></sub>); &nbsp;<em>r<sub>t,i</sub></em> &larr; <em>e<sub>t,i</sub></em> / <em>T<sub>t,i</sub></em><br/>
-  <strong>4:</strong> &nbsp;&nbsp;<strong>if</strong> |{<em>i</em> : <em>r<sub>t,i</sub></em> &gt; 1}| &le; 2 <strong>then</strong> update <em>b<sub>i</sub></em> &larr; 0.996<em>b<sub>i</sub></em> + 0.004<em>e<sub>t,i</sub></em> on sub-threshold sensors<br/>
-  <strong>5:</strong> &nbsp;&nbsp;Blend<sub><em>t</em></sub> &larr; <em>w<sub>nn</sub></em><em>s<sub>t</sub></em> + (1&minus;<em>w<sub>nn</sub></em>)<em>r</em><sup>PCA</sup><sub><em>t</em></sub>; &nbsp;Emit <em>L<sub>t</sub></em> = 1 if (Quorum<sub>5/8</sub>(<em>t</em>) OR Consensus<sub>8/12</sub>(<em>t</em>) OR Physics<sub>&ge;2s</sub>(<em>t</em>) OR ActuatorGuard<sub>&ge;2s</sub>(<em>t</em>))<br/>
+  <strong>4:</strong> &nbsp;&nbsp;<strong>if</strong> |{<em>i</em> : <em>r<sub>t,i</sub></em> &gt; 1}| &le; 2 <strong>then</strong> <em>b<sub>i</sub></em> &larr; 0.996<em>b<sub>i</sub></em> + 0.004<em>e<sub>t,i</sub></em> on sensors with <em>r<sub>t,i</sub></em> &le; 1<br/>
+  <strong>5:</strong> &nbsp;&nbsp;Blend<sub><em>t</em></sub> &larr; <em>w<sub>nn</sub></em><em>s<sub>t</sub></em> + (1&minus;<em>w<sub>nn</sub></em>)<em>r</em><sup>PCA</sup><sub><em>t</em></sub>; &nbsp;Flag <em>L<sub>t</sub></em> = 1 on (Quorum<sub>5/8</sub> OR Consensus<sub>8/12</sub> OR Physics<sub>&ge;2s</sub> OR ActuatorGuard<sub>&ge;2s</sub>)<br/>
   <strong>6: end for</strong>
 </div>
 
-<h3>4.3 Runtime Complexity</h3>
-<p>Unlike recurrent encoders whose latency scales linearly with window length <em>W</em><sub>in</sub>, the parallel dilated TCN + SE backbone operates in <em>O</em>(<em>W</em><sub>in</sub><em>C</em><sup>2</sup>) parallel tensor convolutions while PCA scoring adds <em>O</em>(<em>d</em><sub>PCA</sub><em>M</em>) per step, enabling ~0.28 s replay inference over 600-second telemetry slices on CPU.</p>
+<h3>4.3 Computational Footprint</h3>
+<p>Replacing step-by-step RNNs with dilated convolutions executes every window in parallel tensor ops (<em>O</em>(<em>W</em><sub>in</sub><em>C</em><sup>2</sup>) backbone plus <em>O</em>(<em>d</em><sub>PCA</sub><em>M</em>) linear projection per second), allowing interactive replay in the FastAPI dashboard (<code>backend/app.py</code>) at well under a second per 600 s slice on CPU.</p>
 
-<h2>5 Results and Observations</h2>
-<h3>5.1 Comparative Evaluation on SWaT</h3>
-<p>Table 2 and Fig. 3 summarize results across nine unsupervised models on all 449,919 deduplicated SWaT test points. Classical baselines exhibit severe precision-recall trade-offs under drift (Windowed-PCA F1 = 75.84%, KMeans-IDS F1 = 71.92%). DAICS (No-FTS) detects 31/35 episodes with 84.35% recall, but static thresholds produce 5.86 false alarms/hr (F1 = 38.29%). L2-anchored DAICS (FTS) improves accuracy to 84.80% (F1 = 55.09%). Proposed ResiDAICS (High-Acc) raises accuracy to 96.14%, precision to 92.82%, F1-score to 82.30%, and ROC-AUC to 0.9242 while reducing false alarms to 0.59/hr, and ResiDAICS (High-Rec) detects 30/35 episodes at 80.49% recall (Fig. 4).</p>
+<h2>5 Experimental Results on SWaT and WADI</h2>
+<h3>5.1 SWaT Detection Accuracy and Nuisance Rate</h3>
+<p>Table 2 and Fig. 3 compare all nine models on SWaT's 449,919 clean test rows. Drift pulls Windowed-PCA (75.84% F1, 6.64 FA/hr) and Autoencoder (73.90% acc, 42.20% F1) down heavily. Unadapted DAICS (No-FTS) picks up 31/35 attacks yet blasts 139,978 false positives (5.86 FA/hr, 38.29% F1). Adding L2-anchored FTS still leaves 55,701 false positives and 55.09% F1. ResiDAICS (High-Acc) drops false positives by 94.39% down to 3,125 points (65 brief bursts, 0.59 FA/hr), hitting 96.14% accuracy, 92.82% precision, 82.30% F1, and 0.9242 ROC-AUC (Fig. 4). High-Rec boosts attack count to 30/35 at 80.49% recall and 50.39 s MTTD.</p>
 
 <div class="table-wrap">
-  <div class="table-cap"><strong>Table 2</strong> Comparative detection metrics on full deduplicated SWaT test set (449,919 records, 35 episodes)</div>
+  <div class="table-cap"><strong>Table 2</strong> Zero-leakage benchmark across nine detectors on deduplicated SWaT test log (449,919 rows, 35 attacks)</div>
   <table>
     <thead>
       <tr><th>Architecture</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1-Score</th><th>ROC-AUC</th><th>Attacks</th><th>MTTD (s)</th><th>FA / hr</th></tr>
@@ -411,19 +419,19 @@
 <div class="fig-row">
   <figure>
     <img src="file:///Users/saransh/DAICS%20PROJECT%20/reports/figures/fig3_model_comparison.png" alt="SWaT Comparison">
-    <figcaption><strong>Fig. 3</strong> Accuracy, Precision, Recall, and F1-Score across all nine benchmarked detectors on deduplicated SWaT.</figcaption>
+    <figcaption><strong>Fig. 3</strong> SWaT Accuracy, Precision, Recall, and F1 comparison across all nine benchmarked detectors.</figcaption>
   </figure>
   <figure>
     <img src="file:///Users/saransh/DAICS%20PROJECT%20/reports/figures/fig4_confusion_matrices.png" alt="Confusion Matrices">
-    <figcaption><strong>Fig. 4</strong> Confusion matrices comparing Baseline DAICS (FTS) and Proposed ResiDAICS (High-Acc) on SWaT.</figcaption>
+    <figcaption><strong>Fig. 4</strong> Sample-level confusion matrices comparing DAICS (FTS) against ResiDAICS (High-Acc) on SWaT.</figcaption>
   </figure>
 </div>
 
-<h3>5.2 Noise Stress, Domain Shift, and Episode Breakdown</h3>
-<p>Under additive Gaussian sensor noise (&sigma; = 0% to 15% of training standard deviation, Table 3 and Fig. 5), ResiDAICS retains stable detection curves through denoising training and leaky hysteresis, whereas unregularized predictors suffer rapid metric degradation. Figures 6 and 7 visualize the chemical-sensor density shift driving static false alarms and per-episode detection coverage across all 35 SWaT scenarios.</p>
+<h3>5.2 Noise Stress, Concept Drift, and Per-Attack Latency</h3>
+<p>Table 3 and Fig. 5 measure how scores move under additive zero-mean Gaussian noise up to 15% of training standard deviation. ResiDAICS loses just 1.72 F1 points across the entire sweep (holding 80.58% F1, 95.63% accuracy, and 30/35 scenarios at 15% jitter). Figures 6 and 7 show the upward distribution shift in <code>AIT402</code> and <code>AIT502</code> along with recall per scenario: High-Rec detects 12 scenarios at 0 s latency, flags 35,900 s Episode 22 in 4 s (vs 103 s for DAICS FTS and 1698 s for 1D-CNN), and catches Episode 16 in 3 s (85.0% point recall) where both 1D-CNN and DAICS fail.</p>
 
 <div class="table-wrap">
-  <div class="table-cap"><strong>Table 3</strong> Additive Gaussian noise stress test (&sigma; = 0% to 15% of sensor std) on SWaT</div>
+  <div class="table-cap"><strong>Table 3</strong> SWaT additive Gaussian sensor noise stress sweep (&sigma; = 0% to 15%)</div>
   <table>
     <thead>
       <tr><th>Noise &sigma; (%)</th><th>ResiDAICS F1</th><th>ResiDAICS Rec</th><th>ResiDAICS Attacks</th><th>DAICS F1</th><th>1D-CNN F1</th></tr>
@@ -500,25 +508,25 @@
 <div class="fig-row">
   <figure>
     <img src="file:///Users/saransh/DAICS%20PROJECT%20/reports/figures/fig5_noise_robustness.png" alt="Noise Stress">
-    <figcaption><strong>Fig. 5</strong> F1-Score and Recall degradation curves under 0% to 15% additive Gaussian sensor noise.</figcaption>
+    <figcaption><strong>Fig. 5</strong> F1 and Recall stability curves from 0% to 15% additive Gaussian noise on SWaT.</figcaption>
   </figure>
   <figure>
     <img src="file:///Users/saransh/DAICS%20PROJECT%20/reports/figures/fig6_domain_shift.png" alt="Domain Shift">
-    <figcaption><strong>Fig. 6</strong> Training-normal vs. test-normal empirical density shift on SWaT sensors AIT402 and AIT502.</figcaption>
+    <figcaption><strong>Fig. 6</strong> Empirical density shift between training normal and test normal on <code>AIT402</code> and <code>AIT502</code>.</figcaption>
   </figure>
 </div>
 
 <figure>
   <img src="file:///Users/saransh/DAICS%20PROJECT%20/reports/figures/fig7_episode_detection.png" alt="Per-Episode Recall">
-  <figcaption><strong>Fig. 7</strong> Episode-wise detection recall across all 35 SWaT attack scenarios.</figcaption>
+  <figcaption><strong>Fig. 7</strong> Episode-wise point recall across all 35 SWaT scenarios comparing DAICS (FTS) and ResiDAICS (High-Rec).</figcaption>
 </figure>
 
 
-<h3>5.3 WADI Generalization</h3>
-<p>Table 4 and Fig. 8 evaluate the 123-attribute WADI testbed (172,801 test records, 14 attack scenarios). By masking 5&sigma;-drifted channels (<code>3_AIT_001_PV</code>) and curbing combinatorial false alarms across 54 discrete actuators via marginal/corroborated checking, ResiDAICS (High-Acc) reaches 94.66% accuracy, 55.46% precision, and 45.41% F1-score at 1.53 FA/hr&#8212;outperforming clean DAICS (No-FTS) at 88.08% accuracy and 31.22% F1. High-Rec covers 13/14 scenarios at 48.28% recall, catching Episode 7 in 38 s (93.5% recall) where 1D-CNN and DAICS (FTS) both miss.</p>
+<h3>5.3 Cross-Plant Results on WADI</h3>
+<p>On the 123-attribute WADI testbed (Table 4 and Fig. 8), classical unsupervised baselines miss most attacks (9.39%&ndash;23.53% F1), while clean DAICS (No-FTS) yields 88.08% accuracy, 23.41% precision, and 31.22% F1. Filtering 5&sigma;-drifted channels out of our 48-PC standardized multi-lag PCA and applying corroborated actuator rules boosts High-Acc to 94.66% accuracy, 55.46% precision, and 45.41% F1-score at 1.53 FA/hr and 62.44 s MTTD (cutting false alarms roughly in half vs DAICS). High-Rec covers 13/14 scenarios at 48.28% recall, catching Episode 7 in 38 s (93.5% point recall) where 1D-CNN and DAICS (FTS) both miss, and hitting 99.4%&ndash;100.0% recall at 0 s latency on Episodes 6 and 12.</p>
 
 <div class="table-wrap">
-  <div class="table-cap"><strong>Table 4</strong> Cross-testbed benchmark on full WADI test set (172,801 records, 14 attack episodes)</div>
+  <div class="table-cap"><strong>Table 4</strong> Full WADI benchmark comparison across nine detectors (172,801 records, 14 attacks)</div>
   <table>
     <thead>
       <tr><th>Architecture</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1-Score</th><th>ROC-AUC</th><th>Attacks</th><th>MTTD (s)</th><th>FA / hr</th></tr>
@@ -640,17 +648,96 @@
 
 <figure>
   <img src="file:///Users/saransh/DAICS%20PROJECT%20/reports/figures/fig8_wadi_comparison.png" alt="WADI Comparison">
-  <figcaption><strong>Fig. 8</strong> Benchmark comparison across all nine architectures on the 123-attribute WADI dataset.</figcaption>
+  <figcaption><strong>Fig. 8</strong> Accuracy, Precision, Recall, and F1 comparison on the 123-attribute WADI test log.</figcaption>
+</figure>
+
+
+<h3>5.4 Architectural Synthesis, Timing, and Failure Cases</h3>
+<p>Looking across both water plants highlights where ResiDAICS helps most and where room remains. Dual 15 s/45 s PLC heads keep parameters 16.1% smaller on SWaT (333,201 vs 396,954) and 6.4&times; smaller on WADI (443,243 vs 2,835,440) than flat WDNN heads while preventing last-step copying. Switching automatically from unstandardized 20-PC dual-lag PCA + global actuator lookup (SWaT) to standardized 48-PC multi-lag PCA + marginal/corroborated checking (WADI) stops wide-grid false alarms without hand tuning per plant. Subtle single-sensor edits still pose limits: low-amplitude setpoint spoofs (SWaT Episodes 4, 9, 10, 11, 23) sit inside baseline hydraulic spread, and WADI Episode 8 (203 s) blends into the 600 s solo-step guard built to tolerate probe calibration steps.</p>
+
+<p>Because the dilated TCN runs in parallel convolutions rather than step-by-step loops, full 16-epoch SWaT training finishes in 657.88 s and WADI training in 1355.44 s, while full WADI test inference completes in 122.94 s. Table 5 breaks down latency and in-attack recall for every single WADI attack scenario, showing how High-Rec improves coverage on brief and stealthy attacks where 1D-CNN and DAICS stall.</p>
+
+
+<div class="table-wrap">
+  <div class="table-cap"><strong>Table 5</strong> Episode-by-episode latency and point recall across all 14 WADI attack scenarios</div>
+  <table>
+    <thead>
+      <tr>
+        <th>Ep</th><th>Dur(s)</th><th>1D-CNN</th><th>DAICS (FTS)</th><th>Resi (High-Rec)</th><th>Resi (High-Acc)</th>
+        <th>Ep</th><th>Dur(s)</th><th>1D-CNN</th><th>DAICS (FTS)</th><th>Resi (High-Rec)</th><th>Resi (High-Acc)</th>
+      </tr>
+    </thead>
+    <tbody>
+      
+      <tr>
+        <td>#1</td><td>1501</td><td>576s (0.4%)</td><td>1349s (10.1%)</td><td>1526s* (0.0%)</td><td>1526s* (0.0%)</td>
+        
+        <td>#8</td><td>203</td><td>Missed</td><td>Missed</td><td>Missed</td><td>Missed</td>
+        
+      </tr>
+      
+      <tr>
+        <td>#2</td><td>591</td><td>Missed</td><td>161s (60.6%)</td><td>167s (6.8%)</td><td>Missed</td>
+        
+        <td>#9</td><td>88</td><td>Missed</td><td>0s (100.0%)</td><td>0s (90.9%)</td><td>0s (90.9%)</td>
+        
+      </tr>
+      
+      <tr>
+        <td>#3</td><td>1741</td><td>Missed</td><td>120s (58.5%)</td><td>212s (57.3%)</td><td>218s (56.8%)</td>
+        
+        <td>#10</td><td>807</td><td>196s (3.4%)</td><td>0s (26.9%)</td><td>0s (100.0%)</td><td>0s (58.1%)</td>
+        
+      </tr>
+      
+      <tr>
+        <td>#4</td><td>851</td><td>115s (73.4%)</td><td>48s (94.4%)</td><td>874s* (0.0%)</td><td>Missed</td>
+        
+        <td>#11</td><td>675</td><td>3s (57.8%)</td><td>0s (95.1%)</td><td>0s (100.0%)</td><td>47s (93.0%)</td>
+        
+      </tr>
+      
+      <tr>
+        <td>#5</td><td>671</td><td>Missed</td><td>572s (14.8%)</td><td>236s (4.9%)</td><td>236s (4.9%)</td>
+        
+        <td>#12</td><td>361</td><td>33s (10.0%)</td><td>17s (85.6%)</td><td>0s (100.0%)</td><td>0s (100.0%)</td>
+        
+      </tr>
+      
+      <tr>
+        <td>#6</td><td>699</td><td>400s (0.9%)</td><td>0s (53.9%)</td><td>0s (100.0%)</td><td>0s (99.4%)</td>
+        
+        <td>#13</td><td>577</td><td>Missed</td><td>4s (99.3%)</td><td>0s (100.0%)</td><td>23s (6.4%)</td>
+        
+      </tr>
+      
+      <tr>
+        <td>#7</td><td>581</td><td>Missed</td><td>Missed</td><td>38s (93.5%)</td><td>38s (93.5%)</td>
+        
+        <td>#14</td><td>631</td><td>272s (0.8%)</td><td>272s (0.9%)</td><td>273s (0.8%)</td><td>Missed</td>
+        
+      </tr>
+      
+    </tbody>
+  </table>
+  <div class="table-note">Format: detection latency in seconds (point recall % during attack). * indicates flag triggered within the 60 s post-attack recovery window.</div>
+</div>
+
+
+
+<figure>
+  <img src="file:///Users/saransh/DAICS%20PROJECT%20/reports/figures/fig9_ours_vs_original.png" alt="ResiDAICS vs Clean DAICS Summary">
+  <figcaption><strong>Fig. 9</strong> Zero-leakage comparison between Clean DAICS and ResiDAICS (High-Acc) across SWaT and WADI key operating indicators.</figcaption>
 </figure>
 
 
 
-<h2>6 Closing Remarks</h2>
-<p>Enforcing duplicate removal and strict chronological splits eliminates evaluation inflation across SWaT and WADI benchmarks. Pairing soft-clipped velocity windows, dilated SE convolutions, dual 15 s/45 s PLC heads, subspace PCA, physical flow invariants, and quorum persistence lifts SWaT High-Acc performance to 96.14% accuracy, 92.82% precision, and 82.30% F1-score at 0.59 FA/hr (retaining 80.58% F1 at 15% sensor noise) while improving WADI accuracy to 94.66% and F1 to 45.41%. Planned extensions include validation-replay FTS buffers, change-point calibration guards, Markov actuator priors, and cross-PLC graph attention.</p>
+<h2>6 Conclusions and Next Steps</h2>
+<p>Stripping 495,000 duplicate timestamps from SWaT <code>merged.csv</code> and keeping splits chronological removes inflated test leakage across ICS evaluations. Evaluated cleanly without test-time labels, ResiDAICS reaches 96.14% accuracy, 92.82% precision, 82.30% F1-score, and 0.59 FA/hr on SWaT (holding 80.58% F1 at 15% added noise), and climbs to 94.66% accuracy and 45.41% F1-score on WADI while cutting false alarms in half relative to clean DAICS. Future revisions will add compact validation replay buffers to L2-FTS, replace fixed 600 s step-damping timers with variance change-point classifiers, score Markov valve transitions on WADI, and learn inter-PLC propagation delays.</p>
 
 <h2>Declarations</h2>
 <p><strong>Data Availability:</strong> The SWaT and WADI datasets are maintained by the iTrust Centre for Research in Cyber Security, Singapore University of Technology and Design [1, 2].</p>
-<p><strong>Conflict of Interest:</strong> The author declares no competing financial or non-financial interests.</p>
+<p><strong>Conflict of Interest:</strong> The authors declare no competing financial or non-financial interests.</p>
 
 <h2>References</h2>
 <div class="refs">
