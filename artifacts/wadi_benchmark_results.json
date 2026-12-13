@@ -1,0 +1,1179 @@
+{
+  "dataset": "WADI (Water Distribution)",
+  "models": {
+    "Windowed-PCA": {
+      "accuracy": 0.9376,
+      "precision": 0.3922,
+      "recall": 0.1471,
+      "f1": 0.214,
+      "specificity": 0.986,
+      "fpr": 0.014,
+      "roc_auc": 0.6613,
+      "pr_auc": 0.1918,
+      "tp": 1468,
+      "fp": 2275,
+      "tn": 160549,
+      "fn": 8509,
+      "total_episodes": 14,
+      "detected_during": 7,
+      "detected_after": 1,
+      "detected_total": 8,
+      "missed_episodes": [
+        2,
+        5,
+        7,
+        8,
+        12,
+        14
+      ],
+      "mean_latency_sec": 331.86,
+      "false_alarm_episodes": 101,
+      "interventions_per_hour": 2.23,
+      "episode_details": [
+        {
+          "id": 1,
+          "duration_sec": 1501,
+          "status": "detected_after",
+          "latency_sec": 1522,
+          "point_recall": 0.0
+        },
+        {
+          "id": 2,
+          "duration_sec": 591,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 3,
+          "duration_sec": 1741,
+          "status": "detected",
+          "latency_sec": 1585,
+          "point_recall": 0.0126
+        },
+        {
+          "id": 4,
+          "duration_sec": 851,
+          "status": "detected",
+          "latency_sec": 109,
+          "point_recall": 0.8719
+        },
+        {
+          "id": 5,
+          "duration_sec": 671,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 6,
+          "duration_sec": 699,
+          "status": "detected",
+          "latency_sec": 400,
+          "point_recall": 0.0086
+        },
+        {
+          "id": 7,
+          "duration_sec": 581,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 8,
+          "duration_sec": 203,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 9,
+          "duration_sec": 88,
+          "status": "detected",
+          "latency_sec": 60,
+          "point_recall": 0.0682
+        },
+        {
+          "id": 10,
+          "duration_sec": 807,
+          "status": "detected",
+          "latency_sec": 1,
+          "point_recall": 0.0149
+        },
+        {
+          "id": 11,
+          "duration_sec": 675,
+          "status": "detected",
+          "latency_sec": 0,
+          "point_recall": 1.0
+        },
+        {
+          "id": 12,
+          "duration_sec": 361,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 13,
+          "duration_sec": 577,
+          "status": "detected",
+          "latency_sec": 168,
+          "point_recall": 0.0087
+        },
+        {
+          "id": 14,
+          "duration_sec": 631,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        }
+      ],
+      "train_time_sec": 0.31
+    },
+    "IsolationForest": {
+      "accuracy": 0.9386,
+      "precision": 0.3172,
+      "recall": 0.0551,
+      "f1": 0.0939,
+      "specificity": 0.9927,
+      "fpr": 0.0073,
+      "roc_auc": 0.7101,
+      "pr_auc": 0.1733,
+      "tp": 550,
+      "fp": 1184,
+      "tn": 161640,
+      "fn": 9427,
+      "total_episodes": 14,
+      "detected_during": 6,
+      "detected_after": 0,
+      "detected_total": 6,
+      "missed_episodes": [
+        2,
+        5,
+        7,
+        8,
+        9,
+        10,
+        12,
+        13
+      ],
+      "mean_latency_sec": 292.83,
+      "false_alarm_episodes": 71,
+      "interventions_per_hour": 1.57,
+      "episode_details": [
+        {
+          "id": 1,
+          "duration_sec": 1501,
+          "status": "detected",
+          "latency_sec": 576,
+          "point_recall": 0.004
+        },
+        {
+          "id": 2,
+          "duration_sec": 591,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 3,
+          "duration_sec": 1741,
+          "status": "detected",
+          "latency_sec": 222,
+          "point_recall": 0.0258
+        },
+        {
+          "id": 4,
+          "duration_sec": 851,
+          "status": "detected",
+          "latency_sec": 193,
+          "point_recall": 0.5652
+        },
+        {
+          "id": 5,
+          "duration_sec": 671,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 6,
+          "duration_sec": 699,
+          "status": "detected",
+          "latency_sec": 400,
+          "point_recall": 0.0086
+        },
+        {
+          "id": 7,
+          "duration_sec": 581,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 8,
+          "duration_sec": 203,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 9,
+          "duration_sec": 88,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 10,
+          "duration_sec": 807,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 11,
+          "duration_sec": 675,
+          "status": "detected",
+          "latency_sec": 94,
+          "point_recall": 0.0089
+        },
+        {
+          "id": 12,
+          "duration_sec": 361,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 13,
+          "duration_sec": 577,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 14,
+          "duration_sec": 631,
+          "status": "detected",
+          "latency_sec": 272,
+          "point_recall": 0.0095
+        }
+      ],
+      "train_time_sec": 0.87
+    },
+    "KMeans-IDS": {
+      "accuracy": 0.9431,
+      "precision": 0.5235,
+      "recall": 0.1517,
+      "f1": 0.2353,
+      "specificity": 0.9915,
+      "fpr": 0.0085,
+      "roc_auc": 0.6825,
+      "pr_auc": 0.2047,
+      "tp": 1514,
+      "fp": 1378,
+      "tn": 161446,
+      "fn": 8463,
+      "total_episodes": 14,
+      "detected_during": 5,
+      "detected_after": 1,
+      "detected_total": 6,
+      "missed_episodes": [
+        2,
+        3,
+        5,
+        7,
+        8,
+        9,
+        12,
+        13
+      ],
+      "mean_latency_sec": 225.8,
+      "false_alarm_episodes": 69,
+      "interventions_per_hour": 1.53,
+      "episode_details": [
+        {
+          "id": 1,
+          "duration_sec": 1501,
+          "status": "detected_after",
+          "latency_sec": 1522,
+          "point_recall": 0.0
+        },
+        {
+          "id": 2,
+          "duration_sec": 591,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 3,
+          "duration_sec": 1741,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 4,
+          "duration_sec": 851,
+          "status": "detected",
+          "latency_sec": 42,
+          "point_recall": 0.9506
+        },
+        {
+          "id": 5,
+          "duration_sec": 671,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 6,
+          "duration_sec": 699,
+          "status": "detected",
+          "latency_sec": 400,
+          "point_recall": 0.0086
+        },
+        {
+          "id": 7,
+          "duration_sec": 581,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 8,
+          "duration_sec": 203,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 9,
+          "duration_sec": 88,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 10,
+          "duration_sec": 807,
+          "status": "detected",
+          "latency_sec": 415,
+          "point_recall": 0.0223
+        },
+        {
+          "id": 11,
+          "duration_sec": 675,
+          "status": "detected",
+          "latency_sec": 0,
+          "point_recall": 1.0
+        },
+        {
+          "id": 12,
+          "duration_sec": 361,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 13,
+          "duration_sec": 577,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 14,
+          "duration_sec": 631,
+          "status": "detected",
+          "latency_sec": 272,
+          "point_recall": 0.0095
+        }
+      ],
+      "train_time_sec": 1.16
+    },
+    "Autoencoder": {
+      "accuracy": 0.9445,
+      "precision": 0.6244,
+      "recall": 0.0993,
+      "f1": 0.1714,
+      "specificity": 0.9963,
+      "fpr": 0.0037,
+      "roc_auc": 0.6203,
+      "pr_auc": 0.1935,
+      "tp": 991,
+      "fp": 596,
+      "tn": 162228,
+      "fn": 8986,
+      "total_episodes": 14,
+      "detected_during": 4,
+      "detected_after": 0,
+      "detected_total": 4,
+      "missed_episodes": [
+        1,
+        2,
+        3,
+        5,
+        7,
+        8,
+        9,
+        12,
+        13,
+        14
+      ],
+      "mean_latency_sec": 233.25,
+      "false_alarm_episodes": 38,
+      "interventions_per_hour": 0.84,
+      "episode_details": [
+        {
+          "id": 1,
+          "duration_sec": 1501,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 2,
+          "duration_sec": 591,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 3,
+          "duration_sec": 1741,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 4,
+          "duration_sec": 851,
+          "status": "detected",
+          "latency_sec": 75,
+          "point_recall": 0.9119
+        },
+        {
+          "id": 5,
+          "duration_sec": 671,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 6,
+          "duration_sec": 699,
+          "status": "detected",
+          "latency_sec": 400,
+          "point_recall": 0.0086
+        },
+        {
+          "id": 7,
+          "duration_sec": 581,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 8,
+          "duration_sec": 203,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 9,
+          "duration_sec": 88,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 10,
+          "duration_sec": 807,
+          "status": "detected",
+          "latency_sec": 415,
+          "point_recall": 0.0074
+        },
+        {
+          "id": 11,
+          "duration_sec": 675,
+          "status": "detected",
+          "latency_sec": 43,
+          "point_recall": 0.3007
+        },
+        {
+          "id": 12,
+          "duration_sec": 361,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 13,
+          "duration_sec": 577,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 14,
+          "duration_sec": 631,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        }
+      ],
+      "train_time_sec": 6.81
+    },
+    "1D-CNN": {
+      "accuracy": 0.9428,
+      "precision": 0.5234,
+      "recall": 0.1098,
+      "f1": 0.1815,
+      "specificity": 0.9939,
+      "fpr": 0.0061,
+      "roc_auc": 0.6297,
+      "pr_auc": 0.1937,
+      "tp": 1095,
+      "fp": 997,
+      "tn": 161827,
+      "fn": 8882,
+      "total_episodes": 14,
+      "detected_during": 7,
+      "detected_after": 0,
+      "detected_total": 7,
+      "missed_episodes": [
+        2,
+        3,
+        5,
+        7,
+        8,
+        9,
+        13
+      ],
+      "mean_latency_sec": 227.86,
+      "false_alarm_episodes": 120,
+      "interventions_per_hour": 2.65,
+      "episode_details": [
+        {
+          "id": 1,
+          "duration_sec": 1501,
+          "status": "detected",
+          "latency_sec": 576,
+          "point_recall": 0.004
+        },
+        {
+          "id": 2,
+          "duration_sec": 591,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 3,
+          "duration_sec": 1741,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 4,
+          "duration_sec": 851,
+          "status": "detected",
+          "latency_sec": 115,
+          "point_recall": 0.7344
+        },
+        {
+          "id": 5,
+          "duration_sec": 671,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 6,
+          "duration_sec": 699,
+          "status": "detected",
+          "latency_sec": 400,
+          "point_recall": 0.0086
+        },
+        {
+          "id": 7,
+          "duration_sec": 581,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 8,
+          "duration_sec": 203,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 9,
+          "duration_sec": 88,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 10,
+          "duration_sec": 807,
+          "status": "detected",
+          "latency_sec": 196,
+          "point_recall": 0.0335
+        },
+        {
+          "id": 11,
+          "duration_sec": 675,
+          "status": "detected",
+          "latency_sec": 3,
+          "point_recall": 0.5778
+        },
+        {
+          "id": 12,
+          "duration_sec": 361,
+          "status": "detected",
+          "latency_sec": 33,
+          "point_recall": 0.0997
+        },
+        {
+          "id": 13,
+          "duration_sec": 577,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 14,
+          "duration_sec": 631,
+          "status": "detected",
+          "latency_sec": 272,
+          "point_recall": 0.0079
+        }
+      ],
+      "train_time_sec": 1363.36
+    },
+    "DAICS (No-FTS)": {
+      "accuracy": 0.8808,
+      "precision": 0.2341,
+      "recall": 0.4686,
+      "f1": 0.3122,
+      "specificity": 0.9061,
+      "fpr": 0.0939,
+      "roc_auc": 0.7305,
+      "pr_auc": 0.2169,
+      "tp": 4675,
+      "fp": 15295,
+      "tn": 147529,
+      "fn": 5302,
+      "total_episodes": 14,
+      "detected_during": 12,
+      "detected_after": 0,
+      "detected_total": 12,
+      "missed_episodes": [
+        7,
+        8
+      ],
+      "mean_latency_sec": 211.92,
+      "false_alarm_episodes": 136,
+      "interventions_per_hour": 3.01,
+      "episode_details": [
+        {
+          "id": 1,
+          "duration_sec": 1501,
+          "status": "detected",
+          "latency_sec": 1349,
+          "point_recall": 0.1013
+        },
+        {
+          "id": 2,
+          "duration_sec": 591,
+          "status": "detected",
+          "latency_sec": 161,
+          "point_recall": 0.6058
+        },
+        {
+          "id": 3,
+          "duration_sec": 1741,
+          "status": "detected",
+          "latency_sec": 120,
+          "point_recall": 0.5847
+        },
+        {
+          "id": 4,
+          "duration_sec": 851,
+          "status": "detected",
+          "latency_sec": 48,
+          "point_recall": 0.9436
+        },
+        {
+          "id": 5,
+          "duration_sec": 671,
+          "status": "detected",
+          "latency_sec": 572,
+          "point_recall": 0.1475
+        },
+        {
+          "id": 6,
+          "duration_sec": 699,
+          "status": "detected",
+          "latency_sec": 0,
+          "point_recall": 0.5393
+        },
+        {
+          "id": 7,
+          "duration_sec": 581,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 8,
+          "duration_sec": 203,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 9,
+          "duration_sec": 88,
+          "status": "detected",
+          "latency_sec": 0,
+          "point_recall": 1.0
+        },
+        {
+          "id": 10,
+          "duration_sec": 807,
+          "status": "detected",
+          "latency_sec": 0,
+          "point_recall": 0.2689
+        },
+        {
+          "id": 11,
+          "duration_sec": 675,
+          "status": "detected",
+          "latency_sec": 0,
+          "point_recall": 1.0
+        },
+        {
+          "id": 12,
+          "duration_sec": 361,
+          "status": "detected",
+          "latency_sec": 17,
+          "point_recall": 0.856
+        },
+        {
+          "id": 13,
+          "duration_sec": 577,
+          "status": "detected",
+          "latency_sec": 4,
+          "point_recall": 0.9931
+        },
+        {
+          "id": 14,
+          "duration_sec": 631,
+          "status": "detected",
+          "latency_sec": 272,
+          "point_recall": 0.0095
+        }
+      ],
+      "train_time_sec": 484.25,
+      "test_time_sec": 48.56
+    },
+    "DAICS (FTS)": {
+      "accuracy": 0.8903,
+      "precision": 0.2543,
+      "recall": 0.4653,
+      "f1": 0.3288,
+      "specificity": 0.9164,
+      "fpr": 0.0836,
+      "roc_auc": 0.7175,
+      "pr_auc": 0.4179,
+      "tp": 4642,
+      "fp": 13614,
+      "tn": 149210,
+      "fn": 5335,
+      "total_episodes": 14,
+      "detected_during": 12,
+      "detected_after": 0,
+      "detected_total": 12,
+      "missed_episodes": [
+        7,
+        8
+      ],
+      "mean_latency_sec": 211.92,
+      "false_alarm_episodes": 135,
+      "interventions_per_hour": 2.98,
+      "episode_details": [
+        {
+          "id": 1,
+          "duration_sec": 1501,
+          "status": "detected",
+          "latency_sec": 1349,
+          "point_recall": 0.1013
+        },
+        {
+          "id": 2,
+          "duration_sec": 591,
+          "status": "detected",
+          "latency_sec": 161,
+          "point_recall": 0.6058
+        },
+        {
+          "id": 3,
+          "duration_sec": 1741,
+          "status": "detected",
+          "latency_sec": 120,
+          "point_recall": 0.5847
+        },
+        {
+          "id": 4,
+          "duration_sec": 851,
+          "status": "detected",
+          "latency_sec": 48,
+          "point_recall": 0.9436
+        },
+        {
+          "id": 5,
+          "duration_sec": 671,
+          "status": "detected",
+          "latency_sec": 572,
+          "point_recall": 0.1475
+        },
+        {
+          "id": 6,
+          "duration_sec": 699,
+          "status": "detected",
+          "latency_sec": 0,
+          "point_recall": 0.5393
+        },
+        {
+          "id": 7,
+          "duration_sec": 581,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 8,
+          "duration_sec": 203,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 9,
+          "duration_sec": 88,
+          "status": "detected",
+          "latency_sec": 0,
+          "point_recall": 1.0
+        },
+        {
+          "id": 10,
+          "duration_sec": 807,
+          "status": "detected",
+          "latency_sec": 0,
+          "point_recall": 0.2689
+        },
+        {
+          "id": 11,
+          "duration_sec": 675,
+          "status": "detected",
+          "latency_sec": 0,
+          "point_recall": 0.9511
+        },
+        {
+          "id": 12,
+          "duration_sec": 361,
+          "status": "detected",
+          "latency_sec": 17,
+          "point_recall": 0.856
+        },
+        {
+          "id": 13,
+          "duration_sec": 577,
+          "status": "detected",
+          "latency_sec": 4,
+          "point_recall": 0.9931
+        },
+        {
+          "id": 14,
+          "duration_sec": 631,
+          "status": "detected",
+          "latency_sec": 272,
+          "point_recall": 0.0095
+        }
+      ],
+      "fts_updates": 4268,
+      "train_time_sec": 484.25
+    },
+    "ResiDAICS (High-Rec)": {
+      "accuracy": 0.9208,
+      "precision": 0.361,
+      "recall": 0.4828,
+      "f1": 0.4131,
+      "specificity": 0.9476,
+      "fpr": 0.0524,
+      "roc_auc": 0.7245,
+      "pr_auc": 0.4059,
+      "tp": 4817,
+      "fp": 8525,
+      "tn": 154299,
+      "fn": 5160,
+      "total_episodes": 14,
+      "detected_during": 11,
+      "detected_after": 2,
+      "detected_total": 13,
+      "missed_episodes": [
+        8
+      ],
+      "mean_latency_sec": 84.18,
+      "false_alarm_episodes": 158,
+      "interventions_per_hour": 3.49,
+      "episode_details": [
+        {
+          "id": 1,
+          "duration_sec": 1501,
+          "status": "detected_after",
+          "latency_sec": 1526,
+          "point_recall": 0.0
+        },
+        {
+          "id": 2,
+          "duration_sec": 591,
+          "status": "detected",
+          "latency_sec": 167,
+          "point_recall": 0.0677
+        },
+        {
+          "id": 3,
+          "duration_sec": 1741,
+          "status": "detected",
+          "latency_sec": 212,
+          "point_recall": 0.5727
+        },
+        {
+          "id": 4,
+          "duration_sec": 851,
+          "status": "detected_after",
+          "latency_sec": 874,
+          "point_recall": 0.0
+        },
+        {
+          "id": 5,
+          "duration_sec": 671,
+          "status": "detected",
+          "latency_sec": 236,
+          "point_recall": 0.0492
+        },
+        {
+          "id": 6,
+          "duration_sec": 699,
+          "status": "detected",
+          "latency_sec": 0,
+          "point_recall": 1.0
+        },
+        {
+          "id": 7,
+          "duration_sec": 581,
+          "status": "detected",
+          "latency_sec": 38,
+          "point_recall": 0.9346
+        },
+        {
+          "id": 8,
+          "duration_sec": 203,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 9,
+          "duration_sec": 88,
+          "status": "detected",
+          "latency_sec": 0,
+          "point_recall": 0.9091
+        },
+        {
+          "id": 10,
+          "duration_sec": 807,
+          "status": "detected",
+          "latency_sec": 0,
+          "point_recall": 1.0
+        },
+        {
+          "id": 11,
+          "duration_sec": 675,
+          "status": "detected",
+          "latency_sec": 0,
+          "point_recall": 1.0
+        },
+        {
+          "id": 12,
+          "duration_sec": 361,
+          "status": "detected",
+          "latency_sec": 0,
+          "point_recall": 1.0
+        },
+        {
+          "id": 13,
+          "duration_sec": 577,
+          "status": "detected",
+          "latency_sec": 0,
+          "point_recall": 1.0
+        },
+        {
+          "id": 14,
+          "duration_sec": 631,
+          "status": "detected",
+          "latency_sec": 273,
+          "point_recall": 0.0079
+        }
+      ],
+      "train_time_sec": 1355.44,
+      "test_time_sec": 122.94
+    },
+    "ResiDAICS (High-Acc)": {
+      "accuracy": 0.9466,
+      "precision": 0.5546,
+      "recall": 0.3844,
+      "f1": 0.4541,
+      "specificity": 0.9811,
+      "fpr": 0.0189,
+      "roc_auc": 0.7213,
+      "pr_auc": 0.3908,
+      "tp": 3835,
+      "fp": 3080,
+      "tn": 159744,
+      "fn": 6142,
+      "total_episodes": 14,
+      "detected_during": 9,
+      "detected_after": 1,
+      "detected_total": 10,
+      "missed_episodes": [
+        2,
+        4,
+        8,
+        14
+      ],
+      "mean_latency_sec": 62.44,
+      "false_alarm_episodes": 69,
+      "interventions_per_hour": 1.53,
+      "episode_details": [
+        {
+          "id": 1,
+          "duration_sec": 1501,
+          "status": "detected_after",
+          "latency_sec": 1526,
+          "point_recall": 0.0
+        },
+        {
+          "id": 2,
+          "duration_sec": 591,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 3,
+          "duration_sec": 1741,
+          "status": "detected",
+          "latency_sec": 218,
+          "point_recall": 0.5681
+        },
+        {
+          "id": 4,
+          "duration_sec": 851,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 5,
+          "duration_sec": 671,
+          "status": "detected",
+          "latency_sec": 236,
+          "point_recall": 0.0492
+        },
+        {
+          "id": 6,
+          "duration_sec": 699,
+          "status": "detected",
+          "latency_sec": 0,
+          "point_recall": 0.9943
+        },
+        {
+          "id": 7,
+          "duration_sec": 581,
+          "status": "detected",
+          "latency_sec": 38,
+          "point_recall": 0.9346
+        },
+        {
+          "id": 8,
+          "duration_sec": 203,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        },
+        {
+          "id": 9,
+          "duration_sec": 88,
+          "status": "detected",
+          "latency_sec": 0,
+          "point_recall": 0.9091
+        },
+        {
+          "id": 10,
+          "duration_sec": 807,
+          "status": "detected",
+          "latency_sec": 0,
+          "point_recall": 0.5812
+        },
+        {
+          "id": 11,
+          "duration_sec": 675,
+          "status": "detected",
+          "latency_sec": 47,
+          "point_recall": 0.9304
+        },
+        {
+          "id": 12,
+          "duration_sec": 361,
+          "status": "detected",
+          "latency_sec": 0,
+          "point_recall": 1.0
+        },
+        {
+          "id": 13,
+          "duration_sec": 577,
+          "status": "detected",
+          "latency_sec": 23,
+          "point_recall": 0.0641
+        },
+        {
+          "id": 14,
+          "duration_sec": 631,
+          "status": "missed",
+          "latency_sec": null,
+          "point_recall": 0.0
+        }
+      ],
+      "train_time_sec": 1355.44,
+      "test_time_sec": 122.94
+    }
+  },
+  "published_daics_reference": {
+    "precision": 0.9602,
+    "recall": 0.3712,
+    "f1": 0.5354,
+    "detected_attacks": "12(2)/14"
+  }
+}

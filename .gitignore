@@ -1,0 +1,19 @@
+# Python / Virtualenv
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# OS & Editor
+.DS_Store
+.vscode/
+.idea/
+
+# Raw unsplit CSV/ZIP archives (>100 MB GitHub limit; reproducible Train/Val/Test splits are in artifacts/*.npz)
+DAICS SWAT Dataset.zip
+extracted/
+
+# Temporary / Vercel build
+.vercel/
+/tmp/

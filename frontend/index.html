@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ResiDAICS — Resilient ICS Anomaly Detection Command Center</title>
+<style>
+  :root {
+    --bg: #090e1a;
+    --surface: #11192c;
+    --surface2: #17223b;
+    --border: rgba(148, 163, 184, 0.16);
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --cyan: #06b6d4;
+    --indigo: #6366f1;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans);
+    background: radial-gradient(circle at 15% 10%, #13203d 0%, var(--bg) 55%);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+  header {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(9, 14, 26, 0.9);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 28px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--cyan), var(--indigo));
+    display: grid; place-items: center; font-weight: 800; color: #fff; font-size: 16px;
+  }
+  .brand h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+  .brand p { font-size: 12px; color: var(--muted); }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .pill {
+    font-size: 11.5px; padding: 4px 10px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface2); color: var(--text);
+    font-family: var(--font-mono);
+  }
+  .pill.ok { border-color: rgba(16,185,129,0.4); color: #6ee7b7; background: rgba(16,185,129,0.12); }
+  .pill.warn { border-color: rgba(245,158,11,0.4); color: #fcd34d; background: rgba(245,158,11,0.12); }
+
+  nav.tabs {
+    display: flex; gap: 6px; padding: 14px 28px 0; border-bottom: 1px solid var(--border);
+    background: rgba(17, 25, 44, 0.45); overflow-x: auto;
+  }
+  .tab-btn {
+    background: transparent; border: none; color: var(--muted); cursor: pointer;
+    padding: 10px 16px; font-size: 13.5px; font-weight: 600;
+    border-bottom: 2px solid transparent; transition: all 0.15s ease; white-space: nowrap;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--cyan); border-bottom-color: var(--cyan); }
+
+  main { max-width: 1440px; margin: 0 auto; padding: 24px 28px 56px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .grid { display: grid; gap: 18px; }
+  .g-4 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .g-2 { grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 18px 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+  }
+  .card h2 { font-size: 15px; font-weight: 600; margin-bottom: 6px; color: #f8fafc; }
+  .card .sub { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+
+  .kpi-title { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .kpi-val { font-size: 28px; font-weight: 800; margin: 4px 0; font-family: var(--font-mono); }
+  .kpi-delta { font-size: 12px; color: #6ee7b7; }
+  .kpi-delta.neutral { color: var(--muted); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { color: var(--muted); font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; }
+  tr.highlight { background: rgba(6, 182, 212, 0.11); }
+  tr:hover { background: rgba(255,255,255,0.03); }
+  .mono { font-family: var(--font-mono); }
+
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end;
+    background: var(--surface2); padding: 14px 16px; border-radius: 12px; margin-bottom: 18px;
+    border: 1px solid var(--border);
+  }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  select, input[type=number], input[type=range] {
+    background: var(--bg); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 10px; font-size: 13px; font-family: var(--font-sans);
+  }
+  button.btn {
+    background: linear-gradient(135deg, var(--cyan), var(--indigo));
+    color: #fff; border: none; border-radius: 8px; padding: 8px 16px;
+    font-size: 13px; font-weight: 600; cursor: pointer; transition: opacity 0.15s;
+  }
+  button.btn:hover { opacity: 0.9; }
+  button.btn.secondary {
+    background: var(--surface); border: 1px solid var(--border); color: var(--text);
+  }
+  button.btn.amber { background: linear-gradient(135deg, #d97706, #b45309); }
+
+  .plc-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; margin-bottom: 18px;
+  }
+  .plc-node {
+    border-radius: 12px; padding: 12px 14px; border: 1px solid var(--border);
+    background: var(--surface2); transition: all 0.2s ease;
+  }
+  .plc-node.alert {
+    border-color: rgba(239,68,68,0.65); background: rgba(239,68,68,0.14);
+    box-shadow: 0 0 18px rgba(239,68,68,0.2);
+  }
+  .plc-node.safe { border-color: rgba(16,185,129,0.35); }
+  .plc-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .plc-name { font-size: 12.5px; font-weight: 700; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); }
+  .plc-node.alert .dot { background: var(--red); box-shadow: 0 0 8px var(--red); }
+
+  canvas.chart { width: 100%; height: 290px; display: block; }
+  .bar-row { display: grid; grid-template-columns: 78px 1fr 64px; gap: 10px; align-items: center; margin-bottom: 8px; font-size: 12.5px; }
+  .bar-track { height: 10px; background: var(--bg); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--red)); border-radius: 999px; }
+
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+  .tag.det { background: rgba(16,185,129,0.18); color: #6ee7b7; }
+  .tag.aft { background: rgba(245,158,11,0.18); color: #fcd34d; }
+  .tag.mis { background: rgba(239,68,68,0.18); color: #fca5a5; }
+
+  .log-box {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px; font-family: var(--font-mono); font-size: 12px; max-height: 180px; overflow-y: auto;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">RD</div>
+    <div>
+      <h1>ResiDAICS — Resilient ICS Anomaly Detection</h1>
+      <p>Multi-Scale Dilated TCN + SE Attention + Temporal Pooling + 16-PC Lag PCA + Adaptive Thresholding</p>
+    </div>
+  </div>
+  <div class="badges">
+    <a id="paper-dl-btn" href="/api/download/paper" download="ResiDAICS_IEEE_Paper.pdf" class="pill" style="text-decoration:none; color:#e2e8f0; border-color:rgba(148,163,184,0.45); background:rgba(30,41,59,0.9); cursor:pointer;">Download Paper (6p PDF)</a>
+    <span id="status-pill" class="pill ok">API Connected</span>
+    <span id="dataset-pill" class="pill">SWaT: Loading...</span>
+    <span id="wadi-pill" class="pill warn">WADI: Checking...</span>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" onclick="switchTab('overview', this)">1. Overview &amp; Benchmarks</button>
+  <button class="tab-btn" onclick="switchTab('replay', this)">2. Live Attack Replay &amp; XAI</button>
+  <button class="tab-btn" onclick="switchTab('noise', this)">3. Noise Stress &amp; Domain Shift</button>
+  <button class="tab-btn" onclick="switchTab('episodes', this)">4. Attack Episodes &amp; CSV Scan</button>
+</nav>
+
+<main>
+  <!-- TAB 1: OVERVIEW -->
+  <section id="tab-overview" class="panel active">
+    <div class="grid g-4" id="kpi-cards" style="margin-bottom: 18px;"></div>
+
+    <div class="grid g-2" style="margin-bottom: 18px;">
+      <div class="card">
+        <h2>Model Performance Comparison (SWaT Test Set — 449,919 Records)</h2>
+        <p class="sub">Strictly one-class unsupervised training on normal data (zero test-set leakage). Grouped comparison of Accuracy, Precision, Recall, and F1-Score.</p>
+        <canvas id="benchChart" class="chart"></canvas>
+      </div>
+      <div class="card">
+        <h2>6-Stage SWaT Physical Architecture &amp; Coverage</h2>
+        <p class="sub">Partitioned PLC monitoring across 24 sensors &amp; 20 actuators (after removing 495,000 raw duplicates).</p>
+        <div id="plc-summary-list" style="display:grid; gap:10px;"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Full Comparative Benchmark Matrix</h2>
+      <p class="sub">Includes Classical Baselines, HMS-IDS K-Means stage, 1D-CNN, Autoencoder, Faithful DAICS reproduction, Previous DAICS-Net, and Proposed ResiDAICS.</p>
+      <div style="overflow-x:auto;">
+        <table id="bench-table">
+          <thead>
+            <tr>
+              <th>Architecture</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1-Score</th>
+              <th>ROC-AUC</th><th>Attacks (/35)</th><th>MTTD (s)</th><th>FA / hr</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" id="wadi-bench-card" style="margin-top:18px; display:none;">
+      <h2>WADI Cross-Testbed Benchmark Matrix (172,801 Test Records, 123 Attributes, 14 Attack Episodes)</h2>
+      <p class="sub">Zero-leakage chronological evaluation across WADI Primary, Secondary Distribution, and Return Water sub-processes (69 sensors + 54 actuators).</p>
+      <div style="overflow-x:auto;">
+        <table id="wadi-bench-table">
+          <thead>
+            <tr>
+              <th>Architecture</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1-Score</th>
+              <th>ROC-AUC</th><th>Attacks (/14)</th><th>MTTD (s)</th><th>FA / hr</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: LIVE REPLAY -->
+  <section id="tab-replay" class="panel">
+    <div class="controls">
+      <div class="field">
+        <label>Dataset</label>
+        <select id="replay-dataset" onchange="onReplayDatasetChange()">
+          <option value="swat" selected>SWaT (6 PLCs)</option>
+          <option value="wadi">WADI (3 Grids)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Attack Episode Preset</label>
+        <select id="ep-select" onchange="selectEpisode()"></select>
+      </div>
+      <div class="field">
+        <label>Start Index (Test s)</label>
+        <input id="replay-start" type="number" value="1600" min="0" max="449000" style="width:110px;" />
+      </div>
+      <div class="field">
+        <label>Window Length (s)</label>
+        <select id="replay-len">
+          <option value="300">300s (5 min)</option>
+          <option value="600" selected>600s (10 min)</option>
+          <option value="1200">1200s (20 min)</option>
+          <option value="2400">2400s (40 min)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Live Gaussian Noise &sigma;: <span id="noise-lbl" class="mono">0%</span></label>
+        <input id="noise-slider" type="range" min="0" max="15" step="1" value="0"
+               oninput="document.getElementById('noise-lbl').textContent=this.value+'%'" />
+      </div>
+      <button class="btn" onclick="runReplay()">Run Live PyTorch Inference</button>
+    </div>
+
+    <div class="plc-grid" id="live-plc-grid"></div>
+
+    <div class="grid g-2" style="margin-bottom:18px;">
+      <div class="card">
+        <h2>Real-Time Anomaly Score &amp; Detection Overlay <span id="replay-ms" class="pill mono" style="margin-left:8px;">-</span></h2>
+        <p class="sub" id="replay-summary">Select an episode and run live inference to compare ResiDAICS vs DAICS.</p>
+        <canvas id="replayChart" class="chart"></canvas>
+      </div>
+      <div class="card">
+        <h2>Explainable Root-Cause Sensor Attribution (Top-10 Z-Residuals)</h2>
+        <p class="sub">Per-sensor robust standardized residual showing exactly which physical transmitter triggered the alert.</p>
+        <div id="sensor-attr"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Technician Few-Time-Steps (FTS) Online Adaptation</h2>
+      <p class="sub">Simulate operator feedback on a false-alarm batch: updates Actuator Database A and fine-tunes ONLY the selected PLC output head in milliseconds.</p>
+      <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:12px;">
+        <select id="fts-plc"></select>
+        <button class="btn amber" onclick="triggerFTS()">Mark False Alarm &amp; Run Few-Time-Steps Update</button>
+        <button class="btn secondary" onclick="resetFTS()">Reset FTS Weights</button>
+      </div>
+      <div class="log-box" id="fts-log">No FTS updates triggered in this session yet.</div>
+    </div>
+  </section>
+
+  <!-- TAB 3: NOISE & DOMAIN SHIFT -->
+  <section id="tab-noise" class="panel">
+    <div class="grid g-2" style="margin-bottom:18px;">
+      <div class="card">
+        <h2>Additive Gaussian Noise Stress Test (&sigma; = 0% to 15% of Sensor Std)</h2>
+        <p class="sub">F1-Score resilience under harsh industrial electromagnetic interference (Experiment 3).</p>
+        <canvas id="noiseF1Chart" class="chart"></canvas>
+      </div>
+      <div class="card">
+        <h2>Recall Resilience Under Additive Gaussian Noise</h2>
+        <p class="sub">Leaky Hysteresis + Denoising Reconstruction prevents single-point counter resets under noise.</p>
+        <canvas id="noiseRecChart" class="chart"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+        <div>
+          <h2>Domain Shift (Concept Drift) Analysis: Training vs Test Normal</h2>
+          <p class="sub" style="margin-bottom:0;">Empirical probability density shift causing static-threshold false alarms (e.g., SWaT AIT402 &amp; WADI 2B_AIT_002_PV).</p>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <select id="shift-dataset" onchange="loadDomainShift()">
+            <option value="swat" selected>SWaT</option>
+            <option value="wadi">WADI</option>
+          </select>
+          <select id="shift-select" onchange="drawDomainShift()"></select>
+        </div>
+      </div>
+      <canvas id="shiftChart" class="chart"></canvas>
+    </div>
+  </section>
+
+  <!-- TAB 4: EPISODES & CSV -->
+  <section id="tab-episodes" class="panel">
+    <div class="card" style="margin-bottom:18px;">
+      <h2>Custom Telemetry CSV Scanner (SWaT or WADI)</h2>
+      <p class="sub">Upload any SWaT- or WADI-formatted CSV (&ge; 95 rows) to run live ResiDAICS + Subspace PCA inference on the backend.</p>
+      <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+        <select id="csv-dataset">
+          <option value="swat" selected>SWaT Schema</option>
+          <option value="wadi">WADI Schema</option>
+        </select>
+        <input id="csv-file" type="file" accept=".csv" />
+        <button class="btn" onclick="scanCSV()">Scan CSV Telemetry</button>
+        <span id="csv-result" class="mono" style="font-size:13px;"></span>
+      </div>
+      <div id="csv-details" class="log-box" style="margin-top:12px; display:none;"></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+        <div>
+          <h2 id="ep-table-title">Attack Episodes — ResiDAICS vs DAICS Breakdown</h2>
+          <p class="sub" style="margin-bottom:0;">Episode-by-episode detection status, time-to-detect latency, and point-wise recall.</p>
+        </div>
+        <select id="ep-dataset" onchange="renderEpisodesTable()">
+          <option value="swat" selected>SWaT (35 Attacks)</option>
+          <option value="wadi">WADI (14 Attacks)</option>
+        </select>
+      </div>
+      <div style="overflow-x:auto;">
+        <table id="ep-table">
+          <thead>
+            <tr>
+              <th>#</th><th>Start Time</th><th>Duration</th>
+              <th>ResiDAICS Status</th><th>ResiDAICS MTTD</th><th>ResiDAICS Recall</th>
+              <th>DAICS Status</th><th>DAICS Recall</th><th>Action</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+let OVERVIEW = null;
+let SHIFT_DATA = null;
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'noise') {
+    if (OVERVIEW) drawNoiseCharts();
+    if (SHIFT_DATA) drawDomainShift();
+  }
+}
+
+async function init() {
+  try {
+    const res = await fetch('/api/overview');
+    OVERVIEW = await res.json();
+    if (OVERVIEW.vercel_lite) {
+      const pbtn = document.getElementById('paper-dl-btn');
+      if (pbtn) pbtn.style.display = 'none';
+    }
+    const hasWadi = (OVERVIEW.available_datasets || []).includes('wadi');
+    ['replay-dataset', 'shift-dataset', 'csv-dataset', 'ep-dataset'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && !hasWadi) {
+        Array.from(el.options).forEach(opt => { if (opt.value === 'wadi') opt.disabled = true; });
+      }
+    });
+    renderOverview();
+    populateReplayControls();
+    renderEpisodesTable();
+    await loadDomainShift();
+    runReplay();
+  } catch (e) {
+    document.getElementById('status-pill').textContent = 'API Offline';
+    document.getElementById('status-pill').className = 'pill warn';
+  }
+}
+
+async function loadDomainShift() {
+  const dsName = document.getElementById('shift-dataset')?.value || 'swat';
+  const sres = await fetch(`/api/domain_shift?dataset=${dsName}`);
+  SHIFT_DATA = await sres.json();
+  const sel = document.getElementById('shift-select');
+  sel.innerHTML = '';
+  SHIFT_DATA.sensors.forEach((s, i) => {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = `${s.sensor} (z-shift=${s.z_shift})`;
+    sel.appendChild(opt);
+  });
+  drawDomainShift();
+}
+
+function renderOverview() {
+  const ds = OVERVIEW.dataset;
+  document.getElementById('dataset-pill').textContent =
+    `SWaT: ${ds.dedup_rows.toLocaleString()} clean rows | ${ds.attack_episodes.length} Attacks`;
+  const wadi = OVERVIEW.wadi_status;
+  const wp = document.getElementById('wadi-pill');
+  const wadiBench = OVERVIEW.wadi_benchmarks && OVERVIEW.wadi_benchmarks.models;
+  if (wadiBench && OVERVIEW.wadi_meta) {
+    wp.textContent = `WADI: ${OVERVIEW.wadi_meta.test_rows.toLocaleString()} test | ${OVERVIEW.wadi_meta.attack_episodes_count} Attacks`;
+    wp.className = 'pill ok';
+  } else {
+    wp.textContent = wadi.available ? 'WADI: Staged' : 'WADI: Schema Ready (CSV absent)';
+    wp.className = wadi.available ? 'pill ok' : 'pill warn';
+  }
+
+  const models = OVERVIEW.benchmarks.models || {};
+  const resi = models['ResiDAICS (High-Acc)'] || models['ResiDAICS (Auto)'];
+  const resiRec = models['ResiDAICS (High-Rec)'];
+  const daics = models['DAICS (FTS)'] || models['DAICS (No-FTS)'];
+  const orig = OVERVIEW.original_project_baseline;
+
+  const kpis = [
+    {
+      title: 'ResiDAICS Recall (High-Rec / High-Acc)',
+      val: resiRec && resi ? `${(resiRec.recall*100).toFixed(2)}% / ${(resi.recall*100).toFixed(2)}%` : (resi ? (resi.recall*100).toFixed(2)+'%' : '-'),
+      delta: resi && daics ? `vs DAICS ${(daics.recall*100).toFixed(2)}% | Orig DAICS-Net ${(orig.recall*100).toFixed(1)}%` : ''
+    },
+    {
+      title: 'ResiDAICS Overall Accuracy',
+      val: resi ? (resi.accuracy * 100).toFixed(2) + '%' : '-',
+      delta: resi && daics ? `vs DAICS ${(daics.accuracy*100).toFixed(2)}% | Orig DAICS-Net ${(orig.accuracy*100).toFixed(2)}%` : ''
+    },
+    {
+      title: 'ResiDAICS F1-Score',
+      val: resi ? (resi.f1 * 100).toFixed(2) + '%' : '-',
+      delta: resi && daics ? `vs DAICS ${(daics.f1*100).toFixed(2)}% | Orig DAICS-Net ${(orig.f1*100).toFixed(2)}%` : ''
+    },
+    {
+      title: 'Detected Attack Episodes',
+      val: resiRec ? `${resiRec.detected_total} / ${resiRec.total_episodes}` : (resi ? `${resi.detected_total} / ${resi.total_episodes}` : '-'),
+      delta: resi ? `FA Rate: ${resi.interventions_per_hour}/hr | Prec: ${(resi.precision*100).toFixed(1)}%` : ''
+    }
+  ];
+
+  const kpiWrap = document.getElementById('kpi-cards');
+  kpiWrap.innerHTML = kpis.map(k => `
+    <div class="card">
+      <div class="kpi-title">${k.title}</div>
+      <div class="kpi-val" style="color:var(--cyan);">${k.val}</div>
+      <div class="kpi-delta">${k.delta}</div>
+    </div>
+  `).join('');
+
+  // PLC list
+  const plcWrap = document.getElementById('plc-summary-list');
+  plcWrap.innerHTML = ds.plc_names.map(p => `
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 12px; background:var(--surface2); border-radius:10px; border:1px solid var(--border);">
+      <div>
+        <strong style="font-size:13px;">${p}</strong>
+        <div style="font-size:11.5px; color:var(--muted);">${ds.sensors_by_plc[p].join(', ')}</div>
+      </div>
+      <span class="pill">${ds.sensors_by_plc[p].length}S / ${ds.actuators_by_plc[p].length}A</span>
+    </div>
+  `).join('');
+
+  // Table
+  const tbody = document.querySelector('#bench-table tbody');
+  const rows = [
+    { name: 'Original DAICS-Net (Static Project)', ...orig, roc_auc: 0.85, detected_total: '-', total_episodes: 35, mean_latency_sec: '-', interventions_per_hour: '-' },
+    ...Object.entries(models).map(([name, m]) => ({ name, ...m }))
+  ];
+  tbody.innerHTML = rows.map(r => {
+    const isResi = r.name.startsWith('ResiDAICS');
+    return `
+      <tr class="${isResi ? 'highlight' : ''}">
+        <td><strong>${r.name}</strong></td>
+        <td class="mono">${(r.accuracy * 100).toFixed(2)}%</td>
+        <td class="mono">${(r.precision * 100).toFixed(2)}%</td>
+        <td class="mono" style="color:${isResi ? '#6ee7b7' : 'inherit'}; font-weight:${isResi ? 700 : 400};">${(r.recall * 100).toFixed(2)}%</td>
+        <td class="mono" style="color:${isResi ? '#38bdf8' : 'inherit'}; font-weight:${isResi ? 700 : 400};">${(r.f1 * 100).toFixed(2)}%</td>
+        <td class="mono">${r.roc_auc !== null && r.roc_auc !== undefined ? Number(r.roc_auc).toFixed(4) : '-'}</td>
+        <td class="mono">${r.detected_total === '-' ? '-' : `${r.detected_total}/${r.total_episodes}`}</td>
+        <td class="mono">${r.mean_latency_sec ?? '-'}</td>
+        <td class="mono">${r.interventions_per_hour ?? '-'}</td>
+      </tr>
+    `;
+  }).join('');
+
+  drawBenchmarkChart(rows);
+
+  const wadiCard = document.getElementById('wadi-bench-card');
+  if (wadiBench) {
+    wadiCard.style.display = 'block';
+    const wRows = Object.entries(wadiBench).map(([name, m]) => ({ name, ...m }));
+    document.querySelector('#wadi-bench-table tbody').innerHTML = wRows.map(r => {
+      const isResi = r.name.startsWith('ResiDAICS');
+      return `
+        <tr class="${isResi ? 'highlight' : ''}">
+          <td><strong>${r.name}</strong></td>
+          <td class="mono">${(r.accuracy * 100).toFixed(2)}%</td>
+          <td class="mono">${(r.precision * 100).toFixed(2)}%</td>
+          <td class="mono" style="color:${isResi ? '#6ee7b7' : 'inherit'}; font-weight:${isResi ? 700 : 400};">${(r.recall * 100).toFixed(2)}%</td>
+          <td class="mono" style="color:${isResi ? '#38bdf8' : 'inherit'}; font-weight:${isResi ? 700 : 400};">${(r.f1 * 100).toFixed(2)}%</td>
+          <td class="mono">${r.roc_auc !== null && r.roc_auc !== undefined ? Number(r.roc_auc).toFixed(4) : '-'}</td>
+          <td class="mono">${r.detected_total}/${r.total_episodes}</td>
+          <td class="mono">${r.mean_latency_sec ?? '-'}</td>
+          <td class="mono">${r.interventions_per_hour ?? '-'}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+}
+
+function setupCanvas(id) {
+  const c = document.getElementById(id);
+  const dpr = window.devicePixelRatio || 1;
+  const rect = c.getBoundingClientRect();
+  const w = Math.max(460, rect.width || 620);
+  const h = 290;
+  c.width = w * dpr; c.height = h * dpr;
+  const ctx = c.getContext('2d');
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+}
+
+function drawBenchmarkChart(rows) {
+  const { ctx, w, h } = setupCanvas('benchChart');
+  const pad = { l: 44, r: 16, t: 28, b: 64 };
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+  // Grid
+  ctx.strokeStyle = 'rgba(148,163,184,0.15)';
+  ctx.fillStyle = '#94a3b8'; ctx.font = '11px monospace';
+  for (let p = 0; p <= 100; p += 20) {
+    const y = pad.t + ph * (1 - p / 100);
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+    ctx.fillText(p + '%', 6, y + 4);
+  }
+
+  const subset = rows.filter(r => ['Original DAICS-Net (Static Project)', '1D-CNN', 'Autoencoder', 'DAICS (No-FTS)', 'DAICS (FTS)', 'ResiDAICS (High-Rec)', 'ResiDAICS (High-Acc)'].includes(r.name));
+  const gw = pw / subset.length;
+  const metrics = [
+    { key: 'accuracy', color: '#6366f1', label: 'Accuracy' },
+    { key: 'recall', color: '#10b981', label: 'Recall' },
+    { key: 'f1', color: '#06b6d4', label: 'F1' }
+  ];
+
+  // Legend
+  metrics.forEach((m, i) => {
+    ctx.fillStyle = m.color;
+    ctx.fillRect(pad.l + i * 95, 6, 10, 10);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillText(m.label, pad.l + i * 95 + 14, 15);
+  });
+
+  subset.forEach((r, gi) => {
+    const gx = pad.l + gi * gw + gw * 0.14;
+    const bw = (gw * 0.72) / metrics.length;
+    metrics.forEach((m, mi) => {
+      const val = r[m.key] || 0;
+      const bh = val * ph;
+      ctx.fillStyle = m.color;
+      ctx.fillRect(gx + mi * bw, pad.t + ph - bh, bw - 2, bh);
+    });
+    ctx.fillStyle = '#cbd5e1'; ctx.font = '10px sans-serif';
+    const shortName = r.name.replace(' (Static Project)', '').replace('Original ', 'Orig ');
+    ctx.save();
+    ctx.translate(pad.l + gi * gw + gw / 2, h - pad.b + 12);
+    ctx.rotate(-0.28);
+    ctx.textAlign = 'right';
+    ctx.fillText(shortName, 14, 6);
+    ctx.restore();
+  });
+}
+
+function getDatasetInfo(dsKey) {
+  if (dsKey === 'wadi' && OVERVIEW?.wadi_meta) return OVERVIEW.wadi_meta;
+  return OVERVIEW.dataset;
+}
+
+function populateReplayControls() {
+  const dsKey = document.getElementById('replay-dataset')?.value || 'swat';
+  const info = getDatasetInfo(dsKey);
+  const eps = info.attack_episodes || [];
+  const sel = document.getElementById('ep-select');
+  sel.innerHTML = eps.map(ep =>
+    `<option value="${Math.max(0, ep.start_idx - 120)}">Attack #${ep.id} (${ep.duration_sec}s @ ${ep.start_time})</option>`
+  ).join('');
+  if (eps.length > 0) {
+    document.getElementById('replay-start').value = Math.max(0, eps[0].start_idx - 120);
+  }
+  document.getElementById('replay-start').max = Math.max(0, (info.test_rows || 449000) - 60);
+  const ftsSel = document.getElementById('fts-plc');
+  ftsSel.innerHTML = (info.plc_names || []).map((p, i) => `<option value="${i}">${p}</option>`).join('');
+}
+
+function onReplayDatasetChange() {
+  populateReplayControls();
+  runReplay();
+}
+
+function selectEpisode() {
+  document.getElementById('replay-start').value = document.getElementById('ep-select').value;
+  runReplay();
+}
+
+async function runReplay() {
+  const dsKey = document.getElementById('replay-dataset')?.value || 'swat';
+  const start = document.getElementById('replay-start').value;
+  const len = document.getElementById('replay-len').value;
+  const noise = document.getElementById('noise-slider').value;
+  const res = await fetch(`/api/replay?dataset=${dsKey}&start_idx=${start}&length=${len}&noise_sigma=${noise}`);
+  const data = await res.json();
+  if (!res.ok) {
+    document.getElementById('replay-summary').textContent = `Error: ${data.detail || res.statusText}`;
+    return;
+  }
+
+  document.getElementById('replay-ms').textContent = `${data.inference_ms} ms`;
+  const sm = data.slice_metrics;
+  document.getElementById('replay-summary').textContent =
+    `Attack pts: ${sm.true_attack_points} | ResiDAICS caught: ${sm.residaics_detected_points} | DAICS caught: ${sm.daics_detected_points} | False positives: ${sm.residaics_false_positives}`;
+
+  // PLC grid
+  const pg = document.getElementById('live-plc-grid');
+  pg.innerHTML = data.plc_status.map(p => `
+    <div class="plc-node ${p.alert ? 'alert' : 'safe'}">
+      <div class="plc-head">
+        <span class="plc-name">${p.plc}</span>
+        <span class="dot"></span>
+      </div>
+      <div class="mono" style="font-size:12px;">Max Score: <strong>${p.max_score}</strong></div>
+      <div class="mono" style="font-size:11.5px; color:var(--muted);">Thr: ${p.threshold} | ${p.alert ? 'ALERT' : 'NORMAL'}</div>
+    </div>
+  `).join('');
+
+  // Sensor attribution
+  const maxZ = Math.max(1.0, data.top_sensors[0]?.max_z || 1.0);
+  document.getElementById('sensor-attr').innerHTML = data.top_sensors.map(s => `
+    <div class="bar-row">
+      <span class="mono">${s.sensor}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, (s.max_z / maxZ) * 100)}%"></div></div>
+      <span class="mono" style="text-align:right;">${s.max_z}</span>
+    </div>
+  `).join('');
+
+  drawReplayChart(data.series);
+}
+
+function drawReplayChart(s) {
+  const { ctx, w, h } = setupCanvas('replayChart');
+  const pad = { l: 42, r: 16, t: 28, b: 32 };
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const n = s.anomaly_score.length;
+  const maxY = Math.max(2.0, ...s.anomaly_score);
+
+  // Shaded GT attack region
+  for (let i = 0; i < n; i++) {
+    const x = pad.l + (i / Math.max(1, n - 1)) * pw;
+    const dx = pw / Math.max(1, n - 1) + 1;
+    if (s.y_true[i] === 1) {
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.22)';
+      ctx.fillRect(x, pad.t, dx, ph);
+    }
+    if (s.residaics_pred[i] === 1) {
+      ctx.fillStyle = '#06b6d4';
+      ctx.fillRect(x, pad.t + ph + 4, dx, 5);
+    }
+    if (s.daics_pred[i] === 1) {
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(x, pad.t + ph + 11, dx, 5);
+    }
+  }
+
+  // Threshold line at 1.0 (normalized ratio)
+  const yThr = pad.t + ph * (1 - 1.0 / maxY);
+  ctx.strokeStyle = 'rgba(245, 158, 11, 0.7)';
+  ctx.setLineDash([5, 4]);
+  ctx.beginPath(); ctx.moveTo(pad.l, yThr); ctx.lineTo(w - pad.r, yThr); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Score curve
+  ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  s.anomaly_score.forEach((v, i) => {
+    const x = pad.l + (i / Math.max(1, n - 1)) * pw;
+    const y = pad.t + ph * (1 - Math.min(maxY, v) / maxY);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  // Legend & labels
+  ctx.fillStyle = '#94a3b8'; ctx.font = '11px monospace';
+  ctx.fillText(maxY.toFixed(1), 6, pad.t + 10);
+  ctx.fillText('1.0', 6, yThr + 4);
+  ctx.fillText('0.0', 6, pad.t + ph);
+  ctx.fillStyle = '#ef4444'; ctx.fillRect(pad.l, 6, 10, 10); ctx.fillStyle = '#cbd5e1'; ctx.fillText('GT Attack', pad.l + 14, 15);
+  ctx.fillStyle = '#06b6d4'; ctx.fillRect(pad.l + 90, 6, 10, 10); ctx.fillStyle = '#cbd5e1'; ctx.fillText('ResiDAICS', pad.l + 104, 15);
+  ctx.fillStyle = '#f59e0b'; ctx.fillRect(pad.l + 185, 6, 10, 10); ctx.fillStyle = '#cbd5e1'; ctx.fillText('DAICS', pad.l + 199, 15);
+}
+
+async function triggerFTS() {
+  const dsKey = document.getElementById('replay-dataset')?.value || 'swat';
+  const start = parseInt(document.getElementById('replay-start').value, 10);
+  const plcIdx = parseInt(document.getElementById('fts-plc').value, 10);
+  const res = await fetch('/api/fts_adapt', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ dataset: dsKey, start_idx: start, plc_index: plcIdx, epochs: 25 })
+  });
+  const ev = await res.json();
+  const box = document.getElementById('fts-log');
+  if (!res.ok) {
+    box.textContent = (box.textContent.startsWith('No FTS') ? '' : box.textContent) + `[FTS Error] ${ev.detail || res.statusText}\n`;
+    return;
+  }
+  const line = `[FTS:${ev.dataset.toUpperCase()}] PLC=${ev.plc} | loss: ${ev.loss_before} -> ${ev.loss_after} | +${ev.actuators_added} actuator states | ${ev.elapsed_ms} ms\n`;
+  box.textContent = (box.textContent.startsWith('No FTS') ? '' : box.textContent) + line;
+  runReplay();
+}
+
+async function resetFTS() {
+  const dsKey = document.getElementById('replay-dataset')?.value || 'swat';
+  const res = await fetch('/api/fts_reset', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ dataset: dsKey })
+  });
+  const ev = await res.json();
+  const box = document.getElementById('fts-log');
+  const line = res.ok
+    ? `[RESET:${ev.dataset.toUpperCase()}] Restored original checkpoint & actuator DB (|A|=${ev.act_db_size})\n`
+    : `[RESET Error] ${ev.detail || res.statusText}\n`;
+  box.textContent = (box.textContent.startsWith('No FTS') ? '' : box.textContent) + line;
+  runReplay();
+}
+
+function drawNoiseCharts() {
+  const ns = OVERVIEW?.benchmarks?.noise_stress;
+  if (!ns) return;
+  drawLineMetric('noiseF1Chart', ns, 'f1', 'F1-Score');
+  drawLineMetric('noiseRecChart', ns, 'recall', 'Recall');
+}
+
+function drawLineMetric(canvasId, ns, metricKey, title) {
+  const { ctx, w, h } = setupCanvas(canvasId);
+  const pad = { l: 44, r: 16, t: 28, b: 34 };
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const levels = ns.levels;
+
+  ctx.strokeStyle = 'rgba(148,163,184,0.15)';
+  ctx.fillStyle = '#94a3b8'; ctx.font = '11px monospace';
+  for (let p = 0; p <= 100; p += 20) {
+    const y = pad.t + ph * (1 - p / 100);
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+    ctx.fillText(p + '%', 6, y + 4);
+  }
+  levels.forEach((lv, i) => {
+    const x = pad.l + (i / (levels.length - 1)) * pw;
+    ctx.fillText(lv + '%', x - 8, h - 10);
+  });
+
+  const series = [
+    { name: 'ResiDAICS', color: '#06b6d4', arr: ns.ResiDAICS },
+    { name: 'DAICS', color: '#f59e0b', arr: ns.DAICS },
+    { name: '1D-CNN', color: '#ef4444', arr: ns['1D-CNN'] },
+  ];
+  series.forEach((s, si) => {
+    ctx.fillStyle = s.color; ctx.fillRect(pad.l + si * 100, 6, 10, 10);
+    ctx.fillStyle = '#cbd5e1'; ctx.fillText(s.name, pad.l + si * 100 + 14, 15);
+    ctx.strokeStyle = s.color; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    s.arr.forEach((pt, i) => {
+      const x = pad.l + (i / (levels.length - 1)) * pw;
+      const y = pad.t + ph * (1 - pt[metricKey]);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    s.arr.forEach((pt, i) => {
+      const x = pad.l + (i / (levels.length - 1)) * pw;
+      const y = pad.t + ph * (1 - pt[metricKey]);
+      ctx.fillStyle = s.color; ctx.beginPath(); ctx.arc(x, y, 3.5, 0, Math.PI * 2); ctx.fill();
+    });
+  });
+}
+
+function drawDomainShift() {
+  if (!SHIFT_DATA) return;
+  const idx = parseInt(document.getElementById('shift-select').value || '0', 10);
+  const s = SHIFT_DATA.sensors[idx];
+  const { ctx, w, h } = setupCanvas('shiftChart');
+  const pad = { l: 48, r: 18, t: 28, b: 34 };
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const maxY = Math.max(1e-5, ...s.train_pdf, ...s.test_normal_pdf);
+
+  const drawCurve = (vals, color, fill) => {
+    ctx.strokeStyle = color; ctx.lineWidth = 2;
+    ctx.beginPath();
+    vals.forEach((v, i) => {
+      const x = pad.l + (i / (vals.length - 1)) * pw;
+      const y = pad.t + ph * (1 - v / maxY);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.lineTo(pad.l + pw, pad.t + ph);
+    ctx.lineTo(pad.l, pad.t + ph);
+    ctx.closePath();
+    ctx.fillStyle = fill; ctx.fill();
+  };
+  drawCurve(s.train_pdf, '#38bdf8', 'rgba(56,189,248,0.18)');
+  drawCurve(s.test_normal_pdf, '#f59e0b', 'rgba(245,158,11,0.18)');
+
+  ctx.fillStyle = '#38bdf8'; ctx.fillRect(pad.l, 6, 10, 10);
+  ctx.fillStyle = '#cbd5e1'; ctx.font = '11px monospace';
+  ctx.fillText(`Train Normal [${s.train_range[0]}, ${s.train_range[1]}]`, pad.l + 14, 15);
+  ctx.fillStyle = '#f59e0b'; ctx.fillRect(pad.l + 240, 6, 10, 10);
+  ctx.fillStyle = '#cbd5e1';
+  ctx.fillText(`Test Normal [${s.test_normal_range[0]}, ${s.test_normal_range[1]}]`, pad.l + 254, 15);
+}
+
+function renderEpisodesTable() {
+  const dsKey = document.getElementById('ep-dataset')?.value || 'swat';
+  const info = getDatasetInfo(dsKey);
+  const models = dsKey === 'wadi'
+    ? (OVERVIEW.wadi_benchmarks?.models || {})
+    : (OVERVIEW.benchmarks?.models || {});
+  const resi = (models['ResiDAICS (High-Acc)'] || models['ResiDAICS (High-Rec)'] || models['ResiDAICS (Auto)'])?.episode_details || [];
+  const daics = (models['DAICS (FTS)'] || models['DAICS (No-FTS)'])?.episode_details || [];
+  const eps = info.attack_episodes || [];
+  document.getElementById('ep-table-title').textContent =
+    `All ${eps.length} ${dsKey.toUpperCase()} Attack Episodes — ResiDAICS vs DAICS Breakdown`;
+
+  const tagFor = st => st === 'detected' ? '<span class="tag det">Detected</span>'
+    : st === 'detected_after' ? '<span class="tag aft">Post-End</span>'
+    : '<span class="tag mis">Missed</span>';
+
+  document.querySelector('#ep-table tbody').innerHTML = eps.map((ep, i) => {
+    const r = resi[i] || {}; const d = daics[i] || {};
+    return `
+      <tr>
+        <td class="mono">#${ep.id}</td>
+        <td class="mono">${ep.start_time}</td>
+        <td class="mono">${ep.duration_sec}s</td>
+        <td>${tagFor(r.status)}</td>
+        <td class="mono">${r.latency_sec ?? '-'}s</td>
+        <td class="mono">${r.point_recall !== undefined ? (r.point_recall*100).toFixed(1)+'%' : '-'}</td>
+        <td>${tagFor(d.status)}</td>
+        <td class="mono">${d.point_recall !== undefined ? (d.point_recall*100).toFixed(1)+'%' : '-'}</td>
+        <td><button class="btn secondary" style="padding:4px 10px; font-size:11.5px;" onclick="jumpReplay('${dsKey}', ${ep.start_idx})">Inspect</button></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function jumpReplay(dsKey, startIdx) {
+  const dsSel = document.getElementById('replay-dataset');
+  if (dsSel && dsSel.value !== dsKey) {
+    dsSel.value = dsKey;
+    populateReplayControls();
+  }
+  document.getElementById('replay-start').value = Math.max(0, startIdx - 120);
+  const btns = document.querySelectorAll('.tab-btn');
+  switchTab('replay', btns[1]);
+  runReplay();
+}
+
+async function scanCSV() {
+  const input = document.getElementById('csv-file');
+  const dsKey = document.getElementById('csv-dataset')?.value || 'swat';
+  const outEl = document.getElementById('csv-result');
+  const detEl = document.getElementById('csv-details');
+  if (!input.files.length) {
+    outEl.textContent = 'Please select a CSV file first.';
+    detEl.style.display = 'none';
+    return;
+  }
+  const fd = new FormData();
+  fd.append('file', input.files[0]);
+  const res = await fetch(`/api/predict_csv?dataset=${dsKey}`, { method: 'POST', body: fd });
+  const data = await res.json();
+  if (!res.ok) {
+    outEl.textContent = `Error: ${data.detail}`;
+    detEl.style.display = 'none';
+    return;
+  }
+  outEl.textContent = `[${data.dataset.toUpperCase()}] Scanned ${data.rows} rows -> ${data.anomaly_count} anomalies (${data.anomaly_rate_pct}%), max score=${data.max_score}`;
+  const alerts = (data.plc_status || []).filter(p => p.alert).map(p => `${p.plc} (${p.max_score})`).join(', ') || 'None';
+  const topS = (data.top_sensors || []).slice(0, 5).map(s => `${s.sensor}: z=${s.max_z}`).join(' | ');
+  const ivs = (data.anomaly_intervals || []).slice(0, 5).map(iv => `rows ${iv.start_idx}-${iv.end_idx} (${iv.duration_sec}s)`).join(', ') || 'None';
+  detEl.textContent = `Alerting PLCs: ${alerts}\nTop-5 Sensors: ${topS}\nIntervals: ${ivs}`;
+  detEl.style.display = 'block';
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

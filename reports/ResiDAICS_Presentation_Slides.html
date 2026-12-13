@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ResiDAICS — Phase 2 Presentation Slides</title>
+<style>
+  @page { size: 11in 6.1875in; margin: 0; }
+  * { box-sizing: border-box; }
+  code {
+    font-family: "Courier New", monospace;
+    font-size: 8.1pt;
+    hyphens: none;
+  }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; color: #0f172a; }
+  .slide {
+    width: 11in; height: 6.1875in; padding: 0.42in 0.52in 0.38in;
+    page-break-after: always; display: flex; flex-direction: column; justify-content: space-between;
+    background: #ffffff;
+  }
+  .slide.dark { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #f8fafc; }
+  .s-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2pt solid #0284c7; padding-bottom: 6pt; margin-bottom: 10pt; }
+  .slide.dark .s-head { border-bottom-color: #38bdf8; }
+  .s-head h2 { margin: 0; font-size: 18pt; font-weight: 800; letter-spacing: -0.02em; }
+  .s-num { font-family: Menlo, monospace; font-size: 10pt; color: #64748b; font-weight: 700; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18pt; align-items: center; flex: 1; }
+  .card { background: #f8fafc; border: 1pt solid #cbd5e1; border-radius: 8pt; padding: 11pt 14pt; }
+  .slide.dark .card { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.2); color: #f8fafc; }
+  ul { margin: 4pt 0 0 16pt; padding: 0; font-size: 11.2pt; line-height: 1.45; }
+  li { margin-bottom: 6pt; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.2pt; }
+  th, td { padding: 4.5pt 6pt; border-bottom: 0.6pt solid #cbd5e1; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { background: #f1f5f9; font-weight: 700; }
+  tr.hl { background: #e0f2fe; font-weight: 700; }
+  img.s-img { max-width: 100%; max-height: 3.7in; border: 0.8pt solid #cbd5e1; border-radius: 5pt; }
+  .s-foot { display: flex; justify-content: space-between; font-size: 8.5pt; color: #64748b; border-top: 0.6pt solid #e2e8f0; padding-top: 5pt; margin-top: 8pt; }
+  .slide.dark .s-foot { border-top-color: rgba(255,255,255,0.16); color: #94a3b8; }
+</style>
+</head>
+<body>
+
+  <div class="slide dark">
+    <div style="margin-top:0.55in;">
+      <div style="font-size:10pt; letter-spacing:0.12em; text-transform:uppercase; color:#38bdf8; font-weight:700; margin-bottom:10pt;">Phase 2 Research Presentation &bull; ICS Security</div>
+      <h1 style="font-size:28pt; line-height:1.15; margin:0 0 12pt;">ResiDAICS: Resilient Multi-Scale Dual-Horizon Anomaly Detection for Industrial Control Systems</h1>
+      <p style="font-size:13pt; color:#cbd5e1; margin:0 0 18pt;">Eliminating benchmark leakage, concept-drift false alarms, and sensor-noise brittleness across SWaT and WADI</p>
+      <div class="card" style="display:inline-block;">
+        <span style="font-family:Menlo,monospace; font-size:10.5pt;">SWaT High-Acc: <strong>96.14% Acc</strong> | <strong>92.82% Prec</strong> | <strong>73.92% Rec</strong> | <strong>82.30% F1</strong> | <strong>0.59 FA/hr</strong></span>
+      </div>
+    </div>
+    <div class="s-foot"><span>Sarans Kakkar &amp; Sheshank Swamy &bull; Bennett University</span><span>Slide 1 / 8</span></div>
+  </div>
+
+  <div class="slide">
+    <div class="s-head"><h2>1. Data Hygiene Audit &amp; Why Original DAICS Needed Redesign</h2><span class="s-num">02</span></div>
+    <div class="cols">
+      <div>
+        <ul>
+          <li><strong>495,000 Hidden Duplicates in SWaT:</strong> Raw <code>merged.csv</code> holds 1,441,719 rows with 495,000 repeated normal rows; deduplication yields <strong>946,719 unique 1 Hz records</strong>.</li>
+          <li><strong>Zero-Leakage Split:</strong> Strict split at <code>2015-12-28 10:00:00</code> (397,440 Train / 99,360 Val / 449,919 Test across 35 attacks).</li>
+          <li><strong>Chemical Analyzer Drift:</strong> Sensors like <code>AIT402</code> and <code>AIT502</code> shift post-training; hard [0, 1] clipping saturates signals and causes 5.86 FA/hr in DAICS (No-FTS).</li>
+          <li><strong>Counter Reset &amp; FTS Forgetting:</strong> DAICS's 30 s consecutive counter resets on 1 noisy sample, and unanchored 32-sample FTS drops accuracy.</li>
+        </ul>
+      </div>
+      <div style="text-align:center;"><img class="s-img" src="file:///Users/saransh/DAICS%20PROJECT%20/reports/figures/fig6_domain_shift.png" alt="Domain Shift"></div>
+    </div>
+    <div class="s-foot"><span>Strict Zero-Leakage Evaluation</span><span>Slide 2 / 8</span></div>
+  </div>
+
+  <div class="slide">
+    <div class="s-head"><h2>2. ResiDAICS Architecture (MS-AT-WDNN + Subspace PCA)</h2><span class="s-num">03</span></div>
+    <div style="text-align:center; flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center;">
+      <img class="s-img" style="max-height:4.1in;" src="file:///Users/saransh/DAICS%20PROJECT%20/reports/figures/fig1_system_architecture.png" alt="Architecture">
+      <p style="font-size:10.5pt; margin:6pt 0 0; color:#334155;">45 s velocity-augmented window &rarr; Wide summary + 3-stage Dilated TCN (<em>d</em>=1,2,4) + SE + Attention Pooling &rarr; Dual 15 s / 45 s PLC Heads.</p>
+    </div>
+    <div class="s-foot"><span>ResiDAICSNet (src/models.py)</span><span>Slide 3 / 8</span></div>
+  </div>
+
+  <div class="slide">
+    <div class="s-head"><h2>3. Dual-Track Detection, Quorum Persistence &amp; L2-FTS</h2><span class="s-num">04</span></div>
+    <div class="cols">
+      <div style="text-align:center;"><img class="s-img" src="file:///Users/saransh/DAICS%20PROJECT%20/reports/figures/fig2_methodology_flowchart.png" alt="Flowchart"></div>
+      <div>
+        <ul>
+          <li><strong>Attack-Gated EMA Tracking:</strong> Per-sensor baseline adapts (&alpha;=0.004) only when &le; 2 sensors spike, absorbing chemical drift without masking multi-sensor attacks.</li>
+          <li><strong>Dual/Multi-Lag Subspace PCA:</strong> Tracks correlated velocity dynamics on SWaT (20-PC) and drift-masked WADI (48-PC) fit strictly on normal logs.</li>
+          <li><strong>Causal Quorum &amp; Physics Guard:</strong> 5-of-8 s blend quorum + 8-of-12 s multi-sensor gate + 2 s flow invariants &amp; actuator policy guard.</li>
+          <li><strong>L2-Anchored FTS:</strong> Fine-tunes only affected PLC heads with proximal anchor in &lt; 300 ms.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="s-foot"><span>Online Scoring &amp; Adaptation (src/train_and_eval.py)</span><span>Slide 4 / 8</span></div>
+  </div>
+
+  <div class="slide">
+    <div class="s-head"><h2>4. SWaT Benchmark &amp; Comparison vs. Original DAICS Report</h2><span class="s-num">05</span></div>
+    <div class="cols">
+      <div>
+        <table>
+          <thead><tr><th>Model (SWaT)</th><th>Acc</th><th>Prec</th><th>Rec</th><th>F1</th><th>FA/hr</th></tr></thead>
+          <tbody>
+            <tr><td>Orig. DAICS-Net (30% Leak)</td><td>95.54%</td><td>99.37%</td><td>70.00%</td><td>82.14%</td><td>-</td></tr>
+            <tr><td>DAICS (No-FTS, Clean)</td><td>66.99%</td><td>24.76%</td><td>84.35%</td><td>38.29%</td><td>5.86</td></tr>
+            <tr><td>DAICS (FTS, Clean)</td><td>84.80%</td><td>42.96%</td><td>76.79%</td><td>55.09%</td><td>5.43</td></tr>
+            <tr><td>1D-CNN Forecaster</td><td>94.98%</td><td>91.71%</td><td>64.49%</td><td>75.73%</td><td>3.12</td></tr>
+            <tr class="hl"><td>ResiDAICS (High-Rec)</td><td>94.33%</td><td>74.74%</td><td>80.49%</td><td>77.51%</td><td>1.78</td></tr>
+            <tr class="hl"><td>ResiDAICS (High-Acc)</td><td>96.14%</td><td>92.82%</td><td>73.92%</td><td>82.30%</td><td>0.59</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="text-align:center;"><img class="s-img" src="file:///Users/saransh/DAICS%20PROJECT%20/reports/figures/fig4_confusion_matrices.png" alt="Confusion Matrices"></div>
+    </div>
+    <div class="s-foot"><span>+% F1 vs DAICS (No-FTS) &amp; 9.9&times; Fewer False Alarms</span><span>Slide 5 / 8</span></div>
+  </div>
+
+  <div class="slide">
+    <div class="s-head"><h2>5. Noise Stress Resilience (&sigma; = 0% to 15%) &amp; Episode Coverage</h2><span class="s-num">06</span></div>
+    <div class="cols">
+      <div style="text-align:center;"><img class="s-img" src="file:///Users/saransh/DAICS%20PROJECT%20/reports/figures/fig5_noise_robustness.png" alt="Noise Stress"></div>
+      <div style="text-align:center;"><img class="s-img" src="file:///Users/saransh/DAICS%20PROJECT%20/reports/figures/fig7_episode_detection.png" alt="Episode Detection"></div>
+    </div>
+    <div class="s-foot"><span>Retains 80.58% F1 at &sigma;=15% Gaussian Noise &bull; 30/35 Attacks in High-Rec</span><span>Slide 6 / 8</span></div>
+  </div>
+
+  <div class="slide">
+    <div class="s-head"><h2>6. Cross-Testbed Validation on 123-Attribute WADI</h2><span class="s-num">07</span></div>
+    <div class="cols">
+      <div style="text-align:center;"><img class="s-img" src="file:///Users/saransh/DAICS%20PROJECT%20/reports/figures/fig8_wadi_comparison.png" alt="WADI Comparison"></div>
+      <div>
+        <ul>
+          <li><strong>Scale:</strong> 69 sensors + 54 actuators across 3 sub-processes (172,801 test records, 14 attacks).</li>
+          <li><strong>#1 WADI F1-Score:</strong> Drift-filtered 48-PC Multi-Lag PCA + marginal/corroborated actuator guard lifts ResiDAICS to <strong>94.66% Acc / 55.46% Prec / 45.41% F1</strong> (13/14 attacks in High-Rec) vs. 32.88% for DAICS (FTS).</li>
+          <li><strong>Live WADI Support:</strong> All 14 WADI attacks can now be replayed live in the FastAPI + HTML dashboard.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="s-foot"><span>WADI Chronological Evaluation (src/train_wadi.py)</span><span>Slide 7 / 8</span></div>
+  </div>
+
+  <div class="slide dark">
+    <div class="s-head"><h2>7. Live System Execution &amp; Key Takeaways</h2><span class="s-num" style="color:#94a3b8;">08</span></div>
+    <div class="cols">
+      <div>
+        <ul>
+          <li><strong>Start Backend &amp; UI:</strong><br/><code style="background:rgba(255,255,255,0.12); color:#e2e8f0; padding:3pt 6pt; border-radius:4pt; font-size:9pt;">./.venv/bin/uvicorn backend.app:app --app-dir . --host 127.0.0.1 --port 8000</code></li>
+          <li><strong>4-Tab Interactive Dashboard:</strong> SWaT &amp; WADI Live Replay + Top-10 XAI Sensors + FTS Adapt/Reset, Noise &amp; Drift Charts, and Detailed CSV Scanner (&ge; 95 rows).</li>
+          <li><strong>Verified Suite:</strong> 8 automated unit &amp; API tests + Subspace PCA &amp; physics invariant parity verified.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 8pt; color:#38bdf8;">Final Numbers (SWaT)</h3>
+        <p style="font-size:11.5pt; margin:4pt 0;"><strong>Accuracy:</strong> 96.14% (High-Acc) | 94.33% (High-Rec)</p>
+        <p style="font-size:11.5pt; margin:4pt 0;"><strong>Precision:</strong> 92.82% (High-Acc) | 74.74% (High-Rec)</p>
+        <p style="font-size:11.5pt; margin:4pt 0;"><strong>Recall:</strong> 73.92% (High-Acc) | 80.49% (High-Rec)</p>
+        <p style="font-size:11.5pt; margin:4pt 0;"><strong>F1-Score:</strong> 82.30% (High-Acc) | 77.51% (High-Rec)</p>
+        <p style="font-size:11.5pt; margin:4pt 0;"><strong>False Alarms:</strong> 0.59/hr vs. 5.86–6.6/hr in DAICS</p>
+      </div>
+    </div>
+    <div class="s-foot"><span>ResiDAICS &bull; Ready for Live Demo &amp; Viva</span><span>Slide 8 / 8</span></div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,466 @@
+{
+  "raw_rows": 1441719,
+  "dedup_rows": 946719,
+  "duplicates_removed": 495000,
+  "train_rows": 397440,
+  "val_rows": 99360,
+  "test_rows": 449919,
+  "test_normal_rows": 395298,
+  "test_attack_rows": 54621,
+  "num_sensors": 24,
+  "num_actuators": 20,
+  "sensor_cols": [
+    "FIT101",
+    "LIT101",
+    "AIT202",
+    "AIT203",
+    "FIT201",
+    "DPIT301",
+    "FIT301",
+    "LIT301",
+    "AIT401",
+    "AIT402",
+    "FIT401",
+    "LIT401",
+    "AIT501",
+    "AIT502",
+    "AIT503",
+    "AIT504",
+    "FIT501",
+    "FIT502",
+    "FIT503",
+    "FIT504",
+    "PIT501",
+    "PIT502",
+    "PIT503",
+    "FIT601"
+  ],
+  "actuator_cols": [
+    "P101",
+    "P102",
+    "P203",
+    "P205",
+    "P206",
+    "MV301",
+    "MV302",
+    "MV304",
+    "P301",
+    "P302",
+    "P401",
+    "P402",
+    "P403",
+    "P404",
+    "UV401",
+    "P501",
+    "P502",
+    "P601",
+    "P602",
+    "P603"
+  ],
+  "plc_names": [
+    "PLC1_RawWater",
+    "PLC2_ChemDosing",
+    "PLC3_Ultrafiltration",
+    "PLC4_DechlorUV",
+    "PLC5_ReverseOsmosis",
+    "PLC6_Backwash"
+  ],
+  "sensors_by_plc": {
+    "PLC1_RawWater": [
+      "FIT101",
+      "LIT101"
+    ],
+    "PLC2_ChemDosing": [
+      "AIT202",
+      "AIT203",
+      "FIT201"
+    ],
+    "PLC3_Ultrafiltration": [
+      "DPIT301",
+      "FIT301",
+      "LIT301"
+    ],
+    "PLC4_DechlorUV": [
+      "AIT401",
+      "AIT402",
+      "FIT401",
+      "LIT401"
+    ],
+    "PLC5_ReverseOsmosis": [
+      "AIT501",
+      "AIT502",
+      "AIT503",
+      "AIT504",
+      "FIT501",
+      "FIT502",
+      "FIT503",
+      "FIT504",
+      "PIT501",
+      "PIT502",
+      "PIT503"
+    ],
+    "PLC6_Backwash": [
+      "FIT601"
+    ]
+  },
+  "actuators_by_plc": {
+    "PLC1_RawWater": [
+      "P101",
+      "P102"
+    ],
+    "PLC2_ChemDosing": [
+      "P203",
+      "P205",
+      "P206"
+    ],
+    "PLC3_Ultrafiltration": [
+      "MV301",
+      "MV302",
+      "MV304",
+      "P301",
+      "P302"
+    ],
+    "PLC4_DechlorUV": [
+      "P401",
+      "P402",
+      "P403",
+      "P404",
+      "UV401"
+    ],
+    "PLC5_ReverseOsmosis": [
+      "P501",
+      "P502"
+    ],
+    "PLC6_Backwash": [
+      "P601",
+      "P602",
+      "P603"
+    ]
+  },
+  "plc_sensor_indices": {
+    "PLC1_RawWater": [
+      0,
+      1
+    ],
+    "PLC2_ChemDosing": [
+      2,
+      3,
+      4
+    ],
+    "PLC3_Ultrafiltration": [
+      5,
+      6,
+      7
+    ],
+    "PLC4_DechlorUV": [
+      8,
+      9,
+      10,
+      11
+    ],
+    "PLC5_ReverseOsmosis": [
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "PLC6_Backwash": [
+      23
+    ]
+  },
+  "attack_episodes": [
+    {
+      "id": 1,
+      "start_idx": 1754,
+      "end_idx": 2693,
+      "duration_sec": 940,
+      "start_time": "2015-12-28 10:29:14",
+      "end_time": "2015-12-28 10:44:53"
+    },
+    {
+      "id": 2,
+      "start_idx": 3068,
+      "end_idx": 3510,
+      "duration_sec": 443,
+      "start_time": "2015-12-28 10:51:08",
+      "end_time": "2015-12-28 10:58:30"
+    },
+    {
+      "id": 3,
+      "start_idx": 4920,
+      "end_idx": 5302,
+      "duration_sec": 383,
+      "start_time": "2015-12-28 11:22:00",
+      "end_time": "2015-12-28 11:28:22"
+    },
+    {
+      "id": 4,
+      "start_idx": 6459,
+      "end_idx": 6848,
+      "duration_sec": 390,
+      "start_time": "2015-12-28 11:47:39",
+      "end_time": "2015-12-28 11:54:08"
+    },
+    {
+      "id": 5,
+      "start_idx": 7255,
+      "end_idx": 7450,
+      "duration_sec": 196,
+      "start_time": "2015-12-28 12:00:55",
+      "end_time": "2015-12-28 12:04:10"
+    },
+    {
+      "id": 6,
+      "start_idx": 7705,
+      "end_idx": 8133,
+      "duration_sec": 429,
+      "start_time": "2015-12-28 12:08:25",
+      "end_time": "2015-12-28 12:15:33"
+    },
+    {
+      "id": 7,
+      "start_idx": 11410,
+      "end_idx": 12373,
+      "duration_sec": 964,
+      "start_time": "2015-12-28 13:10:10",
+      "end_time": "2015-12-28 13:26:13"
+    },
+    {
+      "id": 8,
+      "start_idx": 15380,
+      "end_idx": 16100,
+      "duration_sec": 721,
+      "start_time": "2015-12-28 14:16:20",
+      "end_time": "2015-12-28 14:28:20"
+    },
+    {
+      "id": 9,
+      "start_idx": 73800,
+      "end_idx": 74520,
+      "duration_sec": 721,
+      "start_time": "2015-12-29 06:30:00",
+      "end_time": "2015-12-29 06:42:00"
+    },
+    {
+      "id": 10,
+      "start_idx": 90685,
+      "end_idx": 90917,
+      "duration_sec": 233,
+      "start_time": "2015-12-29 11:11:25",
+      "end_time": "2015-12-29 11:15:17"
+    },
+    {
+      "id": 11,
+      "start_idx": 92140,
+      "end_idx": 92570,
+      "duration_sec": 431,
+      "start_time": "2015-12-29 11:35:40",
+      "end_time": "2015-12-29 11:42:50"
+    },
+    {
+      "id": 12,
+      "start_idx": 93445,
+      "end_idx": 93720,
+      "duration_sec": 276,
+      "start_time": "2015-12-29 11:57:25",
+      "end_time": "2015-12-29 12:02:00"
+    },
+    {
+      "id": 13,
+      "start_idx": 103092,
+      "end_idx": 103808,
+      "duration_sec": 717,
+      "start_time": "2015-12-29 14:38:12",
+      "end_time": "2015-12-29 14:50:08"
+    },
+    {
+      "id": 14,
+      "start_idx": 115843,
+      "end_idx": 116101,
+      "duration_sec": 259,
+      "start_time": "2015-12-29 18:10:43",
+      "end_time": "2015-12-29 18:15:01"
+    },
+    {
+      "id": 15,
+      "start_idx": 116143,
+      "end_idx": 116537,
+      "duration_sec": 395,
+      "start_time": "2015-12-29 18:15:43",
+      "end_time": "2015-12-29 18:22:17"
+    },
+    {
+      "id": 16,
+      "start_idx": 117000,
+      "end_idx": 117720,
+      "duration_sec": 721,
+      "start_time": "2015-12-29 18:30:00",
+      "end_time": "2015-12-29 18:42:00"
+    },
+    {
+      "id": 17,
+      "start_idx": 132918,
+      "end_idx": 133380,
+      "duration_sec": 463,
+      "start_time": "2015-12-29 22:55:18",
+      "end_time": "2015-12-29 23:03:00"
+    },
+    {
+      "id": 18,
+      "start_idx": 142954,
+      "end_idx": 143650,
+      "duration_sec": 697,
+      "start_time": "2015-12-30 01:42:34",
+      "end_time": "2015-12-30 01:54:10"
+    },
+    {
+      "id": 19,
+      "start_idx": 172268,
+      "end_idx": 172588,
+      "duration_sec": 321,
+      "start_time": "2015-12-30 09:51:08",
+      "end_time": "2015-12-30 09:56:28"
+    },
+    {
+      "id": 20,
+      "start_idx": 172910,
+      "end_idx": 173521,
+      "duration_sec": 612,
+      "start_time": "2015-12-30 10:01:50",
+      "end_time": "2015-12-30 10:12:01"
+    },
+    {
+      "id": 21,
+      "start_idx": 198296,
+      "end_idx": 199740,
+      "duration_sec": 1445,
+      "start_time": "2015-12-30 17:04:56",
+      "end_time": "2015-12-30 17:29:00"
+    },
+    {
+      "id": 22,
+      "start_idx": 227828,
+      "end_idx": 263727,
+      "duration_sec": 35900,
+      "start_time": "2015-12-31 01:17:08",
+      "end_time": "2015-12-31 11:15:27"
+    },
+    {
+      "id": 23,
+      "start_idx": 279120,
+      "end_idx": 279240,
+      "duration_sec": 121,
+      "start_time": "2015-12-31 15:32:00",
+      "end_time": "2015-12-31 15:34:00"
+    },
+    {
+      "id": 24,
+      "start_idx": 280060,
+      "end_idx": 281230,
+      "duration_sec": 1171,
+      "start_time": "2015-12-31 15:47:40",
+      "end_time": "2015-12-31 16:07:10"
+    },
+    {
+      "id": 25,
+      "start_idx": 302653,
+      "end_idx": 303019,
+      "duration_sec": 367,
+      "start_time": "2015-12-31 22:05:34",
+      "end_time": "2015-12-31 22:11:40"
+    },
+    {
+      "id": 26,
+      "start_idx": 347679,
+      "end_idx": 348279,
+      "duration_sec": 601,
+      "start_time": "2016-01-01 10:36:00",
+      "end_time": "2016-01-01 10:46:00"
+    },
+    {
+      "id": 27,
+      "start_idx": 361191,
+      "end_idx": 361634,
+      "duration_sec": 444,
+      "start_time": "2016-01-01 14:21:12",
+      "end_time": "2016-01-01 14:28:35"
+    },
+    {
+      "id": 28,
+      "start_idx": 371479,
+      "end_idx": 371579,
+      "duration_sec": 101,
+      "start_time": "2016-01-01 17:12:40",
+      "end_time": "2016-01-01 17:14:20"
+    },
+    {
+      "id": 29,
+      "start_idx": 371855,
+      "end_idx": 372335,
+      "duration_sec": 481,
+      "start_time": "2016-01-01 17:18:56",
+      "end_time": "2016-01-01 17:26:56"
+    },
+    {
+      "id": 30,
+      "start_idx": 389680,
+      "end_idx": 390219,
+      "duration_sec": 540,
+      "start_time": "2016-01-01 22:16:01",
+      "end_time": "2016-01-01 22:25:00"
+    },
+    {
+      "id": 31,
+      "start_idx": 436541,
+      "end_idx": 437009,
+      "duration_sec": 469,
+      "start_time": "2016-01-02 11:17:02",
+      "end_time": "2016-01-02 11:24:50"
+    },
+    {
+      "id": 32,
+      "start_idx": 437417,
+      "end_idx": 437697,
+      "duration_sec": 281,
+      "start_time": "2016-01-02 11:31:38",
+      "end_time": "2016-01-02 11:36:18"
+    },
+    {
+      "id": 33,
+      "start_idx": 438147,
+      "end_idx": 438547,
+      "duration_sec": 401,
+      "start_time": "2016-01-02 11:43:48",
+      "end_time": "2016-01-02 11:50:28"
+    },
+    {
+      "id": 34,
+      "start_idx": 438621,
+      "end_idx": 438917,
+      "duration_sec": 297,
+      "start_time": "2016-01-02 11:51:42",
+      "end_time": "2016-01-02 11:56:38"
+    },
+    {
+      "id": 35,
+      "start_idx": 443501,
+      "end_idx": 445190,
+      "duration_sec": 1690,
+      "start_time": "2016-01-02 13:13:02",
+      "end_time": "2016-01-02 13:41:11"
+    }
+  ],
+  "train_start": "2015-12-22 16:00:00",
+  "train_end": "2015-12-27 06:23:59",
+  "val_start": "2015-12-27 06:24:00",
+  "val_end": "2015-12-28 09:59:59",
+  "test_start": "2015-12-28 10:00:00",
+  "test_end": "2016-01-02 14:59:59"
+}

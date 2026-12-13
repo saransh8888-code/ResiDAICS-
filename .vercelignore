@@ -1,0 +1,19 @@
+# Exclude datasets, PDFs/papers, heavy ML weights, and local dev/test files from Vercel bundle
+DAICS SWAT Dataset.zip
+extracted/
+reports/
+*.pdf
+*.zip
+*.npz
+*.pt
+*.joblib
+artifacts/models/
+.venv/
+venv/
+src/
+backend/
+scripts/
+tests/
+__pycache__/
+.git/
+requirements-ml.txt
