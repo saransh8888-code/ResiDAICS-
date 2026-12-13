@@ -2,6 +2,7 @@
 DAICS SWAT Dataset.zip
 extracted/
 reports/
+overleaf/
 *.pdf
 *.zip
 *.npz
