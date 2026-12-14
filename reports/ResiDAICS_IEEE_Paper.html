@@ -190,25 +190,10 @@
 <p class="noindent">ResiDAICS watches 45 s sliding windows sampled at 1 Hz, forecasts mid-term and long-term sensor trajectories per PLC, blends neural prediction errors with subspace PCA reconstruction scores and physical pump-flow rules, and confirms alerts via causal quorum logic.</p>
 
 <h3 class="subsec">A. Dataset Hygiene and Chronological Splits</h3>
-<p class="noindent">Raw SWaT telemetry [1] logs six water treatment stages from P1 (Raw Water) through P6 (Backwash) between December 22, 2015 and January 2, 2016. Deduplicating timestamps in <code>merged.csv</code> strips 495,000 repeated records out of 1,441,719, leaving 946,719 unique rows. Keeping only sensors and actuators populated in both normal and attack CSVs yields 24 continuous sensors and 20 discrete actuators across six PLCs (2, 3, 3, 4, 11, and 1 sensors in P1 through P6). Cutting strictly at <code>2015-12-28 10:00:00</code> assigns the first 80% of pre-attack rows (397,440) to training, 20% (99,360) to validation, and all 449,919 subsequent rows (54,621 attack seconds, 12.14% prevalence, 35 episodes) to testing.</p>
-
-<div class="table-wrap">
-  <div class="table-cap">TABLE I-B<br/>Chronological Dataset Partitioning and PLC / Grid Architecture</div>
-  <table>
-    <thead>
-      <tr><th>Testbed</th><th>Train / Val</th><th>Test (Atk)</th><th>PLCs / Attributes</th></tr>
-    </thead>
-    <tbody>
-      <tr><td>SWaT</td><td>397,440 / 99,360</td><td>449,919 (54,621)</td><td>6 PLCs (24 S / 20 A)</td></tr>
-      
-      <tr><td>WADI</td><td>627,656 / 156,915</td><td>172,801 (9,977)</td><td>3 Grids (69 S / 54 A)</td></tr>
-      
-    </tbody>
-  </table>
-</div>
+<p class="noindent">Raw SWaT telemetry [1] logs six water treatment stages from P1 (Raw Water) through P6 (Backwash) between December 22, 2015 and January 2, 2016. Deduplicating timestamps in <code>merged.csv</code> strips 495,000 repeated records out of 1,441,719, leaving 946,719 unique rows. Keeping only sensors and actuators populated in both normal and attack CSVs yields 24 continuous sensors and 20 discrete actuators distributed across six PLCs (2 sensors / 2 actuators in PLC1 Raw Water, 3 / 3 in PLC2 ChemDosing, 3 / 5 in PLC3 Ultrafiltration, 4 / 5 in PLC4 DechlorUV, 11 / 2 in PLC5 ReverseOsmosis, and 1 / 3 in PLC6 Backwash). Cutting strictly at <code>2015-12-28 10:00:00</code> assigns the first 80% of pre-attack rows (397,440) to training, 20% (99,360) to validation, and all 449,919 subsequent rows (54,621 attack seconds, 12.14% prevalence, 35 episodes) to testing.</p>
 
 
-<p>To check whether the detector holds up on a much wider plant, we tested on WADI [2], keeping 123 active tags (69 analog sensors, 54 valves, pumps, and alarms) across Primary (7 S / 12 A), Secondary (53 S / 33 A), and Return Water (9 S / 9 A) sub-grids. Four dead columns (<code>2_LS_001_AL</code>, <code>2_LS_002_AL</code>, <code>2_P_001_STATUS</code>, <code>2_P_002_STATUS</code>) and two corrupted trailing rows were removed, and brief isolated NaNs were forward- and backward-filled chronologically. An 80/20 split of the 14-day normal run assigns 627,656 samples to training and 156,915 to validation, leaving 172,801 test records (9,977 attack points, 5.77% prevalence, 14 attacks). WADI introduces two hard challenges absent from SWaT: 16.55% of validation actuator tuples (and 3.68% of normal test tuples) never appeared in training, and probe <code>2B_AIT_002_PV</code> steps permanently from its [8.58, 12.21] training band up to 8128.0.</p>
+<p>To check whether the detector holds up on a much wider plant, we tested on WADI [2], keeping 123 active tags (69 analog sensors, 54 valves, pumps, and alarms) across Primary (7 S / 12 A), Secondary Distribution (53 S / 33 A), and Return Water (9 S / 9 A) sub-grids. Four dead columns (<code>2_LS_001_AL</code>, <code>2_LS_002_AL</code>, <code>2_P_001_STATUS</code>, <code>2_P_002_STATUS</code>) and two corrupted trailing rows were removed, and brief isolated NaNs were forward- and backward-filled chronologically. An 80/20 split of the 14-day normal run assigns 627,656 samples to training and 156,915 to validation, leaving 172,801 test records (9,977 attack points, 5.77% prevalence, 14 attacks). WADI introduces two hard challenges absent from SWaT: 16.55% of validation actuator tuples (and 3.68% of normal test tuples) never appeared in training, and probe <code>2B_AIT_002_PV</code> steps permanently from its [8.58, 12.21] training band up to 8128.0.</p>
 
 
 <h3 class="subsec">B. Soft-Clipped Scaling and Velocity Channels</h3>
@@ -484,84 +469,8 @@
 <p>ResiDAICS (High-Acc) cuts 94.39% of DAICS (FTS) false positives, leaving only 3,125 false positives across 395,298 normal points (0.79% FPR, 99.21% specificity) and 65 brief alert bursts (0.59 FA/hr). It leads all nine detectors on SWaT with 96.14% accuracy, 92.82% precision, 82.30% F1-score, 0.9242 ROC-AUC, and 0.8254 PR-AUC. Switching to High-Rec raises scenario recall to 30/35 at 80.49% point recall, 77.51% F1, 0.9258 ROC-AUC, and 50.39 s MTTD.</p>
 
 <h3 class="subsec">C. Additive Gaussian Noise Stress Testing</h3>
-<p class="noindent">Plant sensors rarely stay noise-free. To test stability under transmitter jitter, we injected zero-mean Gaussian noise at 0%, 1%, 2%, 3%, 5%, 10%, and 15% of each sensor's training standard deviation directly into SWaT test windows (Table II). Even at 15% noise, ResiDAICS (High-Acc) maintains 95.63% accuracy, 87.48% precision, and 74.69% recall, shifting F1-score by just 1.72 percentage points from 82.30% down to 80.58% while picking up 30/35 episodes.</p>
-
-<div class="table-wrap">
-  <div class="table-cap">TABLE II<br/>SWaT Additive Gaussian Noise Stress Sweep (&sigma; = 0% to 15%)</div>
-  <table>
-    <thead>
-      <tr><th>Noise &sigma;</th><th>Resi Acc</th><th>Resi F1</th><th>Resi Atk</th><th>DAICS F1</th><th>1D-CNN F1</th></tr>
-    </thead>
-    <tbody>
-      
-      <tr class="hl">
-        <td>0%</td>
-        <td>96.14%</td>
-        <td>82.30%</td>
-        <td>27/35</td>
-        <td>38.29%</td>
-        <td>75.73%</td>
-      </tr>
-      
-      <tr class="">
-        <td>1%</td>
-        <td>96.15%</td>
-        <td>82.35%</td>
-        <td>27/35</td>
-        <td>38.85%</td>
-        <td>75.73%</td>
-      </tr>
-      
-      <tr class="">
-        <td>2%</td>
-        <td>96.17%</td>
-        <td>82.42%</td>
-        <td>27/35</td>
-        <td>39.54%</td>
-        <td>75.75%</td>
-      </tr>
-      
-      <tr class="">
-        <td>3%</td>
-        <td>96.18%</td>
-        <td>82.45%</td>
-        <td>27/35</td>
-        <td>40.22%</td>
-        <td>75.74%</td>
-      </tr>
-      
-      <tr class="">
-        <td>5%</td>
-        <td>96.25%</td>
-        <td>82.70%</td>
-        <td>27/35</td>
-        <td>41.90%</td>
-        <td>75.73%</td>
-      </tr>
-      
-      <tr class="">
-        <td>10%</td>
-        <td>96.16%</td>
-        <td>82.39%</td>
-        <td>27/35</td>
-        <td>46.14%</td>
-        <td>75.70%</td>
-      </tr>
-      
-      <tr class="hl">
-        <td>15%</td>
-        <td>95.63%</td>
-        <td>80.58%</td>
-        <td>30/35</td>
-        <td>50.90%</td>
-        <td>75.68%</td>
-      </tr>
-      
-    </tbody>
-  </table>
-</div>
-
-<p>An interesting artifact shows up in DAICS (No-FTS): its F1 score climbs from 38.29% at 0% noise to 50.90% at 15% noise. That happens solely because negative random noise dips keep snapping DAICS's strict 30-second streak counter during benign drift, suppressing false positives while accidentally hiding active attacks (dropping detection count from 31/35 down to 30/35). Because ResiDAICS trains with jitter and evaluates scores through a 5-of-8 s quorum, jitter neither breaks streaks nor triggers false alarms.</p>
+<p class="noindent">Plant sensors rarely stay noise-free. To test stability under electromagnetic interference and transmitter jitter, we injected zero-mean Gaussian noise scaled at 0%, 1%, 2%, 3%, 5%, 10%, and 15% of each sensor's training standard deviation directly into SWaT test windows. Across those seven noise levels, ResiDAICS (High-Acc) maintains remarkably steady accuracy (96.14%, 96.15%, 96.17%, 96.18%, 96.25%, 96.16%, and 95.63%) alongside F1-scores of 82.30%, 82.35%, 82.42%, 82.45%, 82.70%, 82.39%, and 80.58%. Even at the maximum 15% noise stress level, F1-score shifts by just 1.72 percentage points while precision remains at 87.48%, recall holds at 74.69%, and scenario detection climbs to 30/35 attacks.</p>
+<p>Across the exact same noise progression, 1D-CNN holds nearly flat around 75.73% to 75.68% F1 because its single point-wise cutoff already misses the same subtle episodes regardless of jitter. Meanwhile, an interesting artifact appears in Clean DAICS (No-FTS): its F1 rises monotonically across 0%&ndash;15% noise (38.29%, 38.85%, 39.54%, 40.22%, 41.90%, 46.14%, and 50.90%). That happens solely because negative random noise dips repeatedly snap DAICS's strict 30-second streak counter during benign drift, suppressing false positives while accidentally hiding active attacks (dropping detected episodes from 31/35 down to 30/35). Because ResiDAICS trains with random sensor jitter and scores alarms over a 5-of-8 s quorum, jitter neither breaks streaks nor triggers false alarms.</p>
 
 <h3 class="subsec">D. Concept Drift and Episode-Level Behavior on SWaT</h3>
 <p class="noindent">Comparing normal weeks side by side on <code>AIT402</code> and <code>AIT502</code> confirms substantial upward baseline shift after training ends. Static cutoffs alarm continuously under that shift, whereas quiet-only EMA adaptation keeps baseline errors centered without masking multi-sensor incidents. In High-Rec mode, ResiDAICS flags 12 of 35 attacks at 0 s delay and exceeds 50% in-attack recall across 21 scenarios. On the marathon 35,900 s Episode 22, ResiDAICS alerts in 4 s compared to 103 s for DAICS (FTS) and 1698 s for 1D-CNN. On Episode 16 (721 s), both 1D-CNN and DAICS (FTS) miss completely, whereas ResiDAICS fires within 3 s and achieves 85.0% point recall in High-Rec mode. A few low-amplitude local setpoint edits (Episodes 4, 9, 10, 11, 23 in High-Rec; plus 1, 3, 4, 9, 10, 11, 23, 29 in High-Acc) still fall inside normal hydraulic variance.</p>
