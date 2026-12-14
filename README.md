@@ -11,19 +11,21 @@
    - `src/models.py` — `ResiDAICSNet` (Wide summary + 128-ch 3-stage Multi-Scale Dilated TCN + Squeeze-and-Excitation + Temporal Attention/Mean/Last pooling + Dual `15s`/`45s` PLC heads) and baselines (`DAICS_WDNN`, `DAICS_TTNN`, `Baseline1DCNN`, `BaselineAutoencoder`).
    - `src/train_and_eval.py` & `src/train_wadi.py` — Training, Dual/Multi-Lag Subspace PCA (`20-PC` on SWaT; drift-filtered `48-PC` on WADI), zero-flow physical invariant extraction, adaptive actuator policy guard, and 7-level (`0%–15%`) Gaussian noise stress testing.
    - `backend/app.py` & `frontend/index.html` — Full local FastAPI PyTorch inference server + 4-tab web dashboard.
-   - `api/index.py` & `vercel.json` — Lightweight Vercel dashboard entrypoint.
+   - `api/index.py` & `vercel.json` — Live Vercel dashboard (`https://residaics-five.vercel.app/`).
+   - `scripts/generate_papers.py`, `scripts/generate_overleaf.py`, & `scripts/export_dataset_splits.py` — Paper/slide generators and Train/Val/Test split exporter.
    - `tests/test_project.py` — Automated verification suite (8 unit and API tests).
-2. **Dataset Splits (`artifacts/`)**
-   - `artifacts/swat_processed.npz` & `artifacts/swat_meta.json` — Clean chronological Train (`397,440`), Val (`99,360`), and Test (`449,919`, `35` attacks) SWaT splits.
-   - `artifacts/wadi_processed.npz` & `artifacts/wadi_meta.json` — Clean chronological Train (`627,656`), Val (`156,915`), and Test (`172,801`, `14` attacks) WADI splits.
+2. **Dataset — Train / Validation / Test Splits (`dataset/`, `artifacts/`)**
+   - `dataset/swat/` (`train.npz` `397,440` rows, `validation.npz` `99,360` rows, `test.npz` `449,919` rows / `35` attacks + sample CSV previews) & `artifacts/swat_processed.npz` / `artifacts/swat_meta.json`.
+   - `dataset/wadi/` (`train.npz` `627,656` rows, `validation.npz` `156,915` rows, `test.npz` `172,801` rows / `14` attacks + sample CSV previews) & `artifacts/wadi_processed.npz` / `artifacts/wadi_meta.json`.
    - `artifacts/models/` — Trained PyTorch checkpoints (`residaics.pt`, `daics_wdnn.pt`) and calibration artifacts (`artifacts.joblib`) for SWaT and WADI.
    - `artifacts/benchmark_results.json` & `artifacts/wadi_benchmark_results.json` — Complete empirical benchmark metrics.
-3. **Research Papers, Overleaf LaTeX Projects & Presentation Slides (`reports/`, `overleaf/`)**
-   - `reports/ResiDAICS_IEEE_Paper.pdf` — IEEE Double-Column Paper
-   - `reports/ResiDAICS_Springer_Paper.pdf` — Springer Single-Column Paper
-   - `reports/ResiDAICS_Presentation_Slides.pdf` — Presentation Slides
-   - `reports/ResiDAICS_Project_Explanation.pdf` — Complete Project Explanation & Viva Guide
-   - `reports/ResiDAICS_IEEE_Overleaf.zip` & `reports/ResiDAICS_Springer_Overleaf.zip` — Overleaf-ready LaTeX bundles (`overleaf/ieee_double_col/`, `overleaf/springer_single_col/`).
+3. **Both Research Papers & Presentation Slides (`reports/`, `overleaf/`)**
+   - `reports/ResiDAICS_IEEE_LaTeX.pdf` — IEEE Double-Column Paper (6 pages, single unified benchmark table, compiled on Overleaf: [IEEE Overleaf Share Link](https://www.overleaf.com/project/6b1f05e6e905e8d50506db9b/share#89741cc1603d6af7a36fbfa9467905eb45c260858822a0c2))
+   - `reports/ResiDAICS_Springer_LaTeX.pdf` — Springer Single-Column Paper (6 pages, single unified benchmark table, compiled on Overleaf: [Springer Overleaf Share Link](https://www.overleaf.com/project/6b1f06c4acd8efa3ae1d3199/share#ef08b7eb26c0f32d19c6a653557cb2851f3b4406a5f033cc))
+   - `reports/ResiDAICS_IEEE_Paper.pdf` & `reports/ResiDAICS_Springer_Paper.pdf` — Alternate HTML-to-PDF editions (6 pages each, single unified benchmark table)
+   - `reports/ResiDAICS_Presentation_Slides.pdf` — Presentation Slides (8 pages)
+   - `reports/ResiDAICS_Project_Explanation.pdf` — Complete Project Explanation & Defense Guide
+   - `reports/ResiDAICS_IEEE_Overleaf.zip` & `reports/ResiDAICS_Springer_Overleaf.zip` — Overleaf-ready LaTeX source bundles (`overleaf/ieee_double_col/main.tex`, `overleaf/springer_single_col/main.tex`).
 
 ---
 
